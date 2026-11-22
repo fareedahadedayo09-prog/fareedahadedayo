@@ -260,7 +260,6 @@ function Footer() {
                 <HashLink to="/#about" className="faint">About</HashLink>
                 <HashLink to="/#contact" className="faint">Contact</HashLink>
                 <Link to="/tools" className="faint">Tools</Link>
-                <Link to="/simulators" className="faint">Lab</Link>
               </div>
             </div>
           </div>

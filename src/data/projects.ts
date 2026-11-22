@@ -62,6 +62,8 @@ export type Project = {
   status: StatusKey
   statusLabel: string
   statusDetail: string
+  dataStatus?: 'Synthetic / Demo Data' | 'Real Data'
+  integrationStatus?: 'Live Integration' | 'Mocked Integration' | 'Simulated' | 'Not Connected'
   tools: string[] // tool ids from tools.ts
   timeline: string
   categories: ProjectCategory[]
@@ -69,10 +71,7 @@ export type Project = {
   heroVisual?: {
     image?: string
     caption?: string
-    /** If true, use the interactive simulator on the case-study page instead of a static image. */
-    useSimulator?: boolean
   }
-  hasSimulator?: boolean
   /** Original n8n canvas screenshot, when available. */
   workflowScreenshot?: string
   workflowScreenshotAlt?: string
@@ -103,6 +102,18 @@ export type Project = {
   repoUrl?: string
   /** Closing engineering lessons, rendered as a standalone section. */
   takeaways?: { title: string; body: string }[]
+  stateTransitions?: {
+    currentState: string
+    event: string
+    resultingState: string
+    action: string
+  }[]
+  verificationTable?: {
+    capability: string
+    evidence: string
+    observedResult: string
+    status: SectionStatus
+  }[]
 }
 
 export const PROJECT_CATEGORY_LABELS: Record<ProjectCategory | 'all', string> = {
@@ -114,9 +125,9 @@ export const PROJECT_CATEGORY_LABELS: Record<ProjectCategory | 'all', string> = 
 }
 
 export const STATUS_LABELS: Record<StatusKey, string> = {
-  done: 'Completed · tested',
-  progress: 'Working prototype',
-  planned: 'Designed · not built',
+  done: 'Built & Tested',
+  progress: 'Working Prototype',
+  planned: 'Design Only',
 }
 
 export const STATUS_DETAIL_DEFAULT: Record<StatusKey, string> = {
@@ -150,7 +161,6 @@ export const projects: Project[] = [
     timeline: 'Personal build',
     categories: ['ecommerce-ops', 'customer-experience'],
     heroVisual: { image: '/screenshots/cod-order-confirmation-workflow.png', caption: 'Cash-on-delivery order confirmation workflow overview' },
-    hasSimulator: true,
     evidenceIntro: 'These screenshots show test orders, not real customer orders. Select an image to view it at full size.',
     evidence: [
       {
@@ -213,6 +223,32 @@ export const projects: Project[] = [
       { id: 'remind', label: 'Follow-up', title: 'Send a reminder', detail: 'Customers who have not responded receive a reminder after a set period.', tone: 'output' },
       { id: 'escalate', label: 'Path B', title: 'Bring in staff', detail: 'High-value orders are flagged for a call; other situations beyond the system are escalated for review.', tone: 'escalation' },
     ],
+    stateTransitions: [
+      {
+        currentState: 'Pending',
+        event: 'Customer clicks Confirm & submits n8n availability form',
+        resultingState: 'Confirmed',
+        action: 'Log confirmation and delivery availability in Airtable',
+      },
+      {
+        currentState: 'Pending',
+        event: 'Customer clicks Cancel',
+        resultingState: 'Cancelled',
+        action: 'Update order status in Airtable',
+      },
+      {
+        currentState: 'Pending',
+        event: 'No response after set period',
+        resultingState: 'Reminder sent',
+        action: 'Send follow-up reminder email',
+      },
+      {
+        currentState: 'New order',
+        event: 'Order amount exceeds set threshold',
+        resultingState: 'High-value / Escalated',
+        action: 'Flag order in Airtable and email staff for a follow-up call',
+      },
+    ],
     result: {
       summary:
         'The workflow is designed to help the business manage more orders without a manual call for every one. Customers can confirm or cancel by email, reminders follow up on unanswered orders, and staff can focus on high-value orders and exceptions.',
@@ -264,7 +300,6 @@ export const projects: Project[] = [
     timeline: 'Completed build',
     categories: ['ecommerce-ops', 'customer-experience'],
     heroVisual: { image: '/screenshots/returns-refund-handler-workflow.png', caption: 'Returns and refund handler workflow overview' },
-    hasSimulator: true,
     problem: {
       summary:
         'Return decisions were made one message at a time by whoever was available. The same kind of request could get a different answer on different days, policy exceptions were granted conversationally with no record, and conflicting customer instructions were resolved by whoever read them first.',
@@ -373,7 +408,6 @@ export const projects: Project[] = [
     timeline: 'Completed build',
     categories: ['lead-management', 'ai-data'],
     heroVisual: { image: '/screenshots/ai-lead-qualification-workflow.png', caption: 'BrightSun Solar AI lead qualification workflow overview' },
-    hasSimulator: true,
     evidenceIntro: 'These screenshots show a test lead, not a real customer enquiry. Select an image to view it at full size.',
     evidence: [
       {
@@ -464,9 +498,11 @@ export const projects: Project[] = [
     tagline:
       'An AI-assisted prospect research pipeline that discovers potential skincare retailers, extracts structured business information and applies deterministic qualification rules.',
     status: 'progress',
-    statusLabel: 'Working prototype',
+    statusLabel: 'Working Prototype',
     statusDetail:
       'A technical-assessment prototype with Serper discovery, website enrichment, source-checked Gemini extraction, deterministic qualification and Airtable write-back. Discovery, deduplication, extraction, qualification and persistence were all exercised across runs; per-lead counts and business results are not published, and no production deployment is claimed.',
+    dataStatus: 'Real Data',
+    integrationStatus: 'Live Integration',
     tools: ['n8n', 'serper', 'gemini', 'javascript', 'airtable'],
     repoUrl: 'https://github.com/fareedahadedayo09-prog/fareedahadedayo/tree/main/projects/skincare-retailer-lead-generation',
     timeline: 'Independent technical assessment',
@@ -630,7 +666,6 @@ export const projects: Project[] = [
       image: '/screenshots/glowlab/glowlab-home-desktop.jpg',
       caption: 'The live GlowLab demo storefront',
     },
-    hasSimulator: true,
     problem: {
       summary:
         'Follow-up after a customer places an order - or nearly places one - was manual. Abandoned-cart reminders went out late or not at all, post-purchase check-ins were skipped during busy weeks, and messages were sometimes sent to customers who had already bought or opted out.',

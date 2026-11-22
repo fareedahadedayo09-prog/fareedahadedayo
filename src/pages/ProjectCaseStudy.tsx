@@ -5,7 +5,6 @@ import { PROJECT_CATEGORY_LABELS, SECTION_STATUS_LABEL, getProject, relatedProje
 import { StatusBadge } from '../components/StatusBadge'
 import { ArrowRight, CheckIcon, AlertIcon } from '../components/Icons'
 import { ProjectCard } from '../components/ProjectCard'
-import { SIMULATORS } from '../data/simulators'
 
 function TechnicalExpander({ project }: { project: Project }) {
   const [open, setOpen] = useState(false)
@@ -131,7 +130,6 @@ export function ProjectCaseStudy() {
   }
 
   const related = relatedProjects(project)
-  const simulator = Object.values(SIMULATORS).find((item) => item.projectSlug === project.slug)
 
   return (
     <article>
@@ -146,6 +144,12 @@ export function ProjectCaseStudy() {
 
             <div className="cluster" style={{ gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
               <StatusBadge tone={project.status} label={project.statusLabel} />
+              {project.dataStatus ? (
+                <span className="badge badge--illustrative">{project.dataStatus}</span>
+              ) : null}
+              {project.integrationStatus ? (
+                <span className="badge badge--illustrative">{project.integrationStatus}</span>
+              ) : null}
               {project.categories.map((c) => (
                 <span key={c} className="badge badge--illustrative">
                   {PROJECT_CATEGORY_LABELS[c]}
@@ -181,12 +185,6 @@ export function ProjectCaseStudy() {
               </a>
             ) : null}
           </div>
-
-          {simulator ? (
-            <Link to={`/simulators#sim-${simulator.id}`} className="link-arrow" style={{ marginTop: '1rem' }}>
-              Explore the interactive walkthrough <ArrowRight width={13} height={13} />
-            </Link>
-          ) : null}
 
           <nav className="cs-nav" aria-label="Case study sections" style={{ marginTop: '1.2rem' }}>
             <a href="#problem">The problem</a>
@@ -263,6 +261,31 @@ export function ProjectCaseStudy() {
                 <li key={step.id}><strong>{step.title}.</strong> {step.detail}</li>
               ))}
             </ol>
+            {project.stateTransitions?.length ? (
+              <div style={{ marginTop: '1.75rem', overflowX: 'auto' }}>
+                <h3 style={{ fontSize: '1.05rem', marginBottom: '0.75rem' }}>Order state transitions</h3>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem', textAlign: 'left' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                      <th style={{ padding: '0.6rem 0.75rem' }}>Current state</th>
+                      <th style={{ padding: '0.6rem 0.75rem' }}>Event</th>
+                      <th style={{ padding: '0.6rem 0.75rem' }}>Resulting state</th>
+                      <th style={{ padding: '0.6rem 0.75rem' }}>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {project.stateTransitions.map((row, idx) => (
+                      <tr key={idx} style={{ borderBottom: '1px solid var(--border)' }}>
+                        <td style={{ padding: '0.6rem 0.75rem', fontWeight: 500 }}>{row.currentState}</td>
+                        <td style={{ padding: '0.6rem 0.75rem' }}>{row.event}</td>
+                        <td style={{ padding: '0.6rem 0.75rem' }}>{row.resultingState}</td>
+                        <td style={{ padding: '0.6rem 0.75rem' }}>{row.action}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
             {project.heroVisual?.image ? (
               <figure style={{ margin: '2rem 0 0' }}>
                 <a href={project.heroVisual.image} target="_blank" rel="noreferrer" aria-label={`Open the ${project.name} workflow overview in a new tab`}>
@@ -308,6 +331,35 @@ export function ProjectCaseStudy() {
                 </li>
               ))}
             </ul>
+            {project.verificationTable?.length ? (
+              <div style={{ marginTop: '1.5rem', overflowX: 'auto' }}>
+                <h3 style={{ fontSize: '1.05rem', marginBottom: '0.75rem' }}>Verification summary</h3>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem', textAlign: 'left' }}>
+                  <thead>
+                    <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                      <th style={{ padding: '0.6rem 0.75rem' }}>Capability</th>
+                      <th style={{ padding: '0.6rem 0.75rem' }}>Evidence</th>
+                      <th style={{ padding: '0.6rem 0.75rem' }}>Observed result</th>
+                      <th style={{ padding: '0.6rem 0.75rem' }}>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {project.verificationTable.map((row, idx) => (
+                      <tr key={idx} style={{ borderBottom: '1px solid var(--border)' }}>
+                        <td style={{ padding: '0.6rem 0.75rem', fontWeight: 500 }}>{row.capability}</td>
+                        <td style={{ padding: '0.6rem 0.75rem' }}>{row.evidence}</td>
+                        <td style={{ padding: '0.6rem 0.75rem' }}>{row.observedResult}</td>
+                        <td style={{ padding: '0.6rem 0.75rem' }}>
+                          <span className={`badge ${row.status === 'verified' ? 'badge--done' : row.status === 'partial' ? 'badge--progress' : 'badge--planned'}`}>
+                            {row.status === 'planned' ? 'Planned' : SECTION_STATUS_LABEL[row.status]}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
             {project.result.disclaimer ? (
               <div className="notice notice--warn" style={{ marginTop: '1.2rem' }}>
                 <strong>Note on evidence.</strong> {project.result.disclaimer}

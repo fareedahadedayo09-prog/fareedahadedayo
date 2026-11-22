@@ -24,8 +24,14 @@ export function StatusBadge({
 
 export function ProjectStatus({ project }: { project: Project }) {
   return (
-    <div className="cluster" style={{ gap: '0.5rem' }}>
+    <div className="cluster" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
       <StatusBadge tone={project.status} label={project.statusLabel} />
+      {project.dataStatus ? (
+        <span className="badge badge--illustrative">{project.dataStatus}</span>
+      ) : null}
+      {project.integrationStatus ? (
+        <span className="badge badge--illustrative">{project.integrationStatus}</span>
+      ) : null}
     </div>
   )
 }
