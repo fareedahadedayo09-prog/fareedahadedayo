@@ -94,4 +94,6 @@ The exported JSON establishes the configured logic, not that the workflow has pa
 
 ## Files
 
-The workflow export is currently stored at the repository root as `Returns_and_Refund_Handler_demo-2.json`. Review and sanitise the export before sharing or importing it elsewhere.
+The public workflow export is stored at the repository root as `Returns_and_Refund_Handler_demo-2.json`. Credential references, webhook IDs, instance metadata, and live Airtable identifiers have been removed or replaced with placeholders. Import it only after configuring your own credentials and Airtable IDs.
+
+Evidence capture guide: [`evidence/README.md`](evidence/README.md). Real execution screenshots and test records still need to be added.
