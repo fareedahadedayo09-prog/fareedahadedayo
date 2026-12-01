@@ -87,4 +87,6 @@ The exported JSON documents the configured workflow but does not prove that each
 
 ## Files
 
-The workflow export is currently stored at the repository root as `BrightSun_Solar_Lead_System.json`. Review and sanitise the export before sharing or importing it elsewhere.
+The public workflow export is stored at the repository root as `BrightSun_Solar_Lead_System.json`. Credential references, webhook IDs, personal email addresses, instance metadata, and live Airtable identifiers have been removed or replaced with placeholders. Import it only after configuring your own credentials and Airtable IDs.
+
+Evidence capture guide: [`evidence/README.md`](evidence/README.md). Real execution screenshots and test records still need to be added.
