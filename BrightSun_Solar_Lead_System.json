@@ -89,12 +89,12 @@
         "operation": "search",
         "base": {
           "__rl": true,
-          "value": "app9YvPeHCg6Eb2bR",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "id"
         },
         "table": {
           "__rl": true,
-          "value": "tblm0soHmb0EmXdfk",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "id"
         },
         "filterByFormula": "=AND(LOWER({email}) = LOWER('{{ $('Normalize').item.json.email }}'), RECORD_ID() != '{{ $('Normalize').item.json.id }}')",
@@ -110,13 +110,7 @@
         448,
         144
       ],
-      "alwaysOutputData": true,
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "ojNy6x8fXsb3RQ9x",
-          "name": "Airtable Personal Access Token account"
-        }
-      }
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -157,12 +151,12 @@
         "operation": "update",
         "base": {
           "__rl": true,
-          "value": "app9YvPeHCg6Eb2bR",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "id"
         },
         "table": {
           "__rl": true,
-          "value": "tblm0soHmb0EmXdfk",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "id"
         },
         "columns": {
@@ -445,13 +439,7 @@
       "position": [
         960,
         0
-      ],
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "ojNy6x8fXsb3RQ9x",
-          "name": "Airtable Personal Access Token account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -606,17 +594,17 @@
         "operation": "update",
         "base": {
           "__rl": true,
-          "value": "app9YvPeHCg6Eb2bR",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
           "cachedResultName": "SideHub AI Intake",
-          "cachedResultUrl": "https://airtable.com/app9YvPeHCg6Eb2bR"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "table": {
           "__rl": true,
-          "value": "tblm0soHmb0EmXdfk",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "list",
           "cachedResultName": "Leads",
-          "cachedResultUrl": "https://airtable.com/app9YvPeHCg6Eb2bR/tblm0soHmb0EmXdfk"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -903,13 +891,7 @@
       "position": [
         1472,
         304
-      ],
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "ojNy6x8fXsb3RQ9x",
-          "name": "Airtable Personal Access Token account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -977,7 +959,7 @@
     },
     {
       "parameters": {
-        "sendTo": "fareedahadedayo08@gmail.com",
+        "sendTo": "seller@example.com",
         "subject": "=HOT LEAD | {{ $('Normalize').item.json.business || $('Normalize').item.json.name }} | Action recommended",
         "emailType": "text",
         "message": "=\n<div style=\"margin:0;padding:24px 12px;background:#f3f5f7;font-family:Arial,Helvetica,sans-serif;color:#202b3c;\">\n  <div style=\"max-width:680px;margin:0 auto;background:#ffffff;border:1px solid #e3e8ee;border-radius:10px;overflow:hidden;\">\n\n    <div style=\"padding:24px 28px;background:#14243a;\">\n      <div style=\"font-size:21px;font-weight:700;color:#ffffff;\">\n        BrightSun<span style=\"color:#75c8b2;\"> Solar</span>\n      </div>\n      <div style=\"margin-top:7px;font-size:11px;letter-spacing:1.6px;color:#c1cedc;\">\n        SALES · PRIORITY LEAD\n      </div>\n    </div>\n\n    <div style=\"padding:28px;\">\n\n      <div style=\"display:inline-block;padding:7px 12px;background:#fff3df;border:1px solid #f2d6a5;border-radius:5px;color:#895815;font-size:12px;font-weight:700;letter-spacing:0.7px;\">\n        HIGH PRIORITY · HOT LEAD\n      </div>\n\n      <h1 style=\"margin:19px 0 10px;font-size:26px;line-height:1.35;letter-spacing:-0.5px;color:#14243a;\">\n        {{ $('Normalize').item.json.business || $('Normalize').item.json.name }}\n      </h1>\n\n      <p style=\"margin:0 0 24px;font-size:14px;line-height:1.8;color:#526174;\">\n        This enquiry meets the workflow's hot-lead criteria. Review the qualification evidence and follow up personally to determine whether there's a suitable opportunity.\n      </p>\n\n      <div style=\"padding:18px 20px;background:#fffaf1;border:1px solid #f2e4c9;border-radius:7px;margin-bottom:25px;\">\n        <div style=\"font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#895815;\">\n          Recommended next step\n        </div>\n        <p style=\"margin:9px 0 0;font-size:15px;line-height:1.8;color:#344459;\">\n          {{ $json.fields?.next_step ?? $json.next_step ?? 'Review the lead details and arrange a short discovery call this week if appropriate.' }}\n        </p>\n      </div>\n\n      <h2 style=\"margin:0 0 12px;font-size:16px;color:#14243a;\">Lead profile</h2>\n\n      <table role=\"presentation\" style=\"width:100%;border-collapse:collapse;font-size:13px;\">\n        <tr>\n          <td style=\"width:36%;padding:12px;background:#f5f8fa;border-bottom:1px solid #e6ebf0;color:#758397;\">Contact name</td>\n          <td style=\"padding:12px;border-bottom:1px solid #e6ebf0;color:#26364a;font-weight:600;\">{{ $('Normalize').item.json.name }}</td>\n        </tr>\n        <tr>\n          <td style=\"padding:12px;background:#f5f8fa;border-bottom:1px solid #e6ebf0;color:#758397;\">Email</td>\n          <td style=\"padding:12px;border-bottom:1px solid #e6ebf0;color:#26364a;\">{{ $('Normalize').item.json.email }}</td>\n        </tr>\n        <tr>\n          <td style=\"padding:12px;background:#f5f8fa;border-bottom:1px solid #e6ebf0;color:#758397;\">Property type</td>\n          <td style=\"padding:12px;border-bottom:1px solid #e6ebf0;color:#26364a;\">{{ $('Normalize').item.json.property_type || 'Not provided' }}</td>\n        </tr>\n        <tr>\n          <td style=\"padding:12px;background:#f5f8fa;border-bottom:1px solid #e6ebf0;color:#758397;\">Location</td>\n          <td style=\"padding:12px;border-bottom:1px solid #e6ebf0;color:#26364a;\">{{ $('Normalize').item.json.location || 'Not provided' }}</td>\n        </tr>\n        <tr>\n          <td style=\"padding:12px;background:#f5f8fa;border-bottom:1px solid #e6ebf0;color:#758397;\">Owner / decision-maker</td>\n          <td style=\"padding:12px;border-bottom:1px solid #e6ebf0;color:#26364a;\">{{ $('Normalize').item.json.owns_property || 'Not provided' }}</td>\n        </tr>\n        <tr>\n          <td style=\"padding:12px;background:#f5f8fa;border-bottom:1px solid #e6ebf0;color:#758397;\">Monthly energy spend</td>\n          <td style=\"padding:12px;border-bottom:1px solid #e6ebf0;color:#26364a;\">{{ $('Normalize').item.json.monthly_energy_spend || 'Not provided' }}</td>\n        </tr>\n        <tr>\n          <td style=\"padding:12px;background:#f5f8fa;border-bottom:1px solid #e6ebf0;color:#758397;\">Stated budget</td>\n          <td style=\"padding:12px;border-bottom:1px solid #e6ebf0;color:#26364a;\">{{ $('Normalize').item.json.budget || 'Not provided' }}</td>\n        </tr>\n        <tr>\n          <td style=\"padding:12px;background:#f5f8fa;border-bottom:1px solid #e6ebf0;color:#758397;\">Timeline</td>\n          <td style=\"padding:12px;border-bottom:1px solid #e6ebf0;color:#26364a;\">{{ $('Normalize').item.json.timeline || 'Not provided' }}</td>\n        </tr>\n      </table>\n\n      <h2 style=\"margin:25px 0 10px;font-size:16px;color:#14243a;\">Energy problem or goal</h2>\n      <div style=\"padding:16px;background:#f8fafb;border:1px solid #e6ebf0;border-radius:6px;font-size:14px;line-height:1.8;color:#455366;\">\n        {{ $('Normalize').item.json.main_problem || 'No problem description provided.' }}\n      </div>\n\n      <h2 style=\"margin:24px 0 10px;font-size:16px;color:#14243a;\">Qualification rationale</h2>\n      <p style=\"margin:0;font-size:14px;line-height:1.8;color:#526174;\">\n        {{ $json.fields?.reason ?? $json.reason ?? 'No qualification rationale returned.' }}\n      </p>\n\n      <div style=\"margin-top:26px;padding-top:18px;border-top:1px solid #e6ebf0;\">\n        <p style=\"margin:0;font-size:13px;line-height:1.8;color:#526174;\">\n          <strong style=\"color:#14243a;\">Action for the team</strong><br>\n          Review the information, confirm the lead's needs and site details on the call, and record the outcome in Airtable.\n        </p>\n      </div>\n\n      <p style=\"margin:23px 0 0;font-size:11px;line-height:1.7;color:#8491a1;\">\n        Internal sales notification · Generated from submitted lead information. A hot score indicates a potential fit, not a confirmed sale.\n      </p>\n\n    </div>\n  </div>\n</div>\n",
@@ -992,14 +974,7 @@
       "position": [
         1920,
         96
-      ],
-      "webhookId": "5112ae1c-cca3-4d91-9557-84ae2a30237a",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "D4tZiLYqoCky1yew",
-          "name": "Gmail account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -1017,14 +992,7 @@
       "position": [
         1696,
         400
-      ],
-      "webhookId": "0e69a311-5e23-4536-8161-18b7d9c10886",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "D4tZiLYqoCky1yew",
-          "name": "Gmail account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -1051,17 +1019,17 @@
         "operation": "search",
         "base": {
           "__rl": true,
-          "value": "app9YvPeHCg6Eb2bR",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
           "cachedResultName": "SideHub AI Intake",
-          "cachedResultUrl": "https://airtable.com/app9YvPeHCg6Eb2bR"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "table": {
           "__rl": true,
-          "value": "tblm0soHmb0EmXdfk",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "list",
           "cachedResultName": "Leads",
-          "cachedResultUrl": "https://airtable.com/app9YvPeHCg6Eb2bR/tblm0soHmb0EmXdfk"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "filterByFormula": "=AND(OR({score} = 'hot', {score} = 'warm', {score} = 'needs_review'), OR({status} = 'New', {status} = 'AI Replied'), NOT(IS_AFTER({follow_up_date}, TODAY())))",
         "options": {}
@@ -1074,13 +1042,7 @@
         224,
         624
       ],
-      "alwaysOutputData": true,
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "ojNy6x8fXsb3RQ9x",
-          "name": "Airtable Personal Access Token account"
-        }
-      }
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -1097,7 +1059,7 @@
     },
     {
       "parameters": {
-        "sendTo": "reedahadedayo@gmail.com",
+        "sendTo": "seller@example.com",
         "subject": "={{ $json.count }} lead(s) need follow-up monitoring today",
         "emailType": "text",
         "message": "=These leads have not been marked Contacted and are due for follow-up:\n\n{{ $json.body }}\n\nOpen Airtable, reply to them, then set status to Contacted so they stop appearing here.",
@@ -1112,14 +1074,7 @@
       "position": [
         672,
         624
-      ],
-      "webhookId": "66fba729-9fb3-4ed6-9c69-13512c55fa0c",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "D4tZiLYqoCky1yew",
-          "name": "Gmail account"
-        }
-      }
+      ]
     },
     {
       "parameters": {},
@@ -1134,7 +1089,7 @@
     },
     {
       "parameters": {
-        "sendTo": "reedahadedayo@gmail.com",
+        "sendTo": "seller@example.com",
         "subject": "=n8n error in: {{ $json.workflow.name }}",
         "emailType": "text",
         "message": "=A workflow run failed.\n\nWorkflow: {{ $json.workflow.name }}\n\nFailed at node: {{ $json.execution.lastNodeExecuted }}\n\nError: {{ $json.execution.error.message }}\n\nExecution: {{ $json.execution.url }}",
@@ -1149,14 +1104,7 @@
       "position": [
         224,
         848
-      ],
-      "webhookId": "3d23cbc1-9d5f-427e-acb9-115bcc3df56b",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "D4tZiLYqoCky1yew",
-          "name": "Gmail account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -1175,18 +1123,11 @@
         512
       ],
       "id": "890571ad-8536-4f10-8823-3578707cd137",
-      "name": "Anthropic Chat Model",
-      "credentials": {
-        "anthropicApi": {
-          "id": null,
-          "name": "",
-          "__aiGatewayManaged": true
-        }
-      }
+      "name": "Anthropic Chat Model"
     },
     {
       "parameters": {
-        "sendTo": "fareedahadedayo08@gmail.com",
+        "sendTo": "seller@example.com",
         "subject": "=[Lead {{ $('Save Score').item.json.fields?.score ?? $('Save Score').item.json.score }}] {{ $('Normalize').item.json.business || $('Normalize').item.json.name }} | {{ $('Normalize').item.json.name }}",
         "message": "=\n<div style=\"margin:0;padding:24px 12px;background:#f3f5f7;font-family:Arial,Helvetica,sans-serif;color:#202b3c;\">\n  <div style=\"max-width:680px;margin:0 auto;background:#ffffff;border:1px solid #e3e8ee;border-radius:10px;overflow:hidden;\">\n\n    <div style=\"padding:23px 28px;background:#14243a;\">\n      <div style=\"font-size:20px;font-weight:700;color:#ffffff;\">\n        BrightSun<span style=\"color:#75c8b2;\"> Solar</span>\n      </div>\n      <div style=\"margin-top:7px;font-size:12px;color:#c1cedc;\">\n        SALES · NEW LEAD ALERT\n      </div>\n    </div>\n\n    <div style=\"padding:28px;\">\n      <p style=\"margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:1px;color:#758397;text-transform:uppercase;\">\n        Qualification result\n      </p>\n\n      <h1 style=\"margin:0 0 14px;font-size:25px;line-height:1.35;color:#14243a;\">\n        {{ $('Normalize').item.json.business || $('Normalize').item.json.name }}\n      </h1>\n\n      <div style=\"display:inline-block;padding:7px 12px;border-radius:5px;background:#eaf6f2;color:#267a65;font-size:12px;font-weight:700;text-transform:uppercase;\">\n        {{ $('Save Score').item.json.fields?.score ?? $('Save Score').item.json.score }} lead\n      </div>\n\n      <p style=\"margin:20px 0 24px;font-size:14px;line-height:1.8;color:#526174;\">\n        The qualification workflow has assessed this enquiry and drafted a suggested reply. The lead has received only the standard acknowledgement. Review the evidence below before deciding what to send.\n      </p>\n\n      <h2 style=\"margin:0 0 12px;font-size:16px;color:#14243a;\">Lead details</h2>\n\n      <table role=\"presentation\" style=\"width:100%;border-collapse:collapse;font-size:13px;\">\n        <tr>\n          <td style=\"padding:11px 12px;background:#f5f8fa;border-bottom:1px solid #e6ebf0;color:#758397;width:36%;\">Contact</td>\n          <td style=\"padding:11px 12px;border-bottom:1px solid #e6ebf0;color:#26364a;\">{{ $('Normalize').item.json.name }}</td>\n        </tr>\n        <tr>\n          <td style=\"padding:11px 12px;background:#f5f8fa;border-bottom:1px solid #e6ebf0;color:#758397;\">Email</td>\n          <td style=\"padding:11px 12px;border-bottom:1px solid #e6ebf0;color:#26364a;\">{{ $('Normalize').item.json.email }}</td>\n        </tr>\n        <tr>\n          <td style=\"padding:11px 12px;background:#f5f8fa;border-bottom:1px solid #e6ebf0;color:#758397;\">Property type</td>\n          <td style=\"padding:11px 12px;border-bottom:1px solid #e6ebf0;color:#26364a;\">{{ $('Normalize').item.json.property_type || 'Not provided' }}</td>\n        </tr>\n        <tr>\n          <td style=\"padding:11px 12px;background:#f5f8fa;border-bottom:1px solid #e6ebf0;color:#758397;\">Location</td>\n          <td style=\"padding:11px 12px;border-bottom:1px solid #e6ebf0;color:#26364a;\">{{ $('Normalize').item.json.location || 'Not provided' }}</td>\n        </tr>\n        <tr>\n          <td style=\"padding:11px 12px;background:#f5f8fa;border-bottom:1px solid #e6ebf0;color:#758397;\">Owner / decision-maker</td>\n          <td style=\"padding:11px 12px;border-bottom:1px solid #e6ebf0;color:#26364a;\">{{ $('Normalize').item.json.owns_property || 'Not provided' }}</td>\n        </tr>\n        <tr>\n          <td style=\"padding:11px 12px;background:#f5f8fa;border-bottom:1px solid #e6ebf0;color:#758397;\">Monthly energy spend</td>\n          <td style=\"padding:11px 12px;border-bottom:1px solid #e6ebf0;color:#26364a;\">{{ $('Normalize').item.json.monthly_energy_spend || 'Not provided' }}</td>\n        </tr>\n        <tr>\n          <td style=\"padding:11px 12px;background:#f5f8fa;border-bottom:1px solid #e6ebf0;color:#758397;\">Budget</td>\n          <td style=\"padding:11px 12px;border-bottom:1px solid #e6ebf0;color:#26364a;\">{{ $('Normalize').item.json.budget || 'Not provided' }}</td>\n        </tr>\n        <tr>\n          <td style=\"padding:11px 12px;background:#f5f8fa;border-bottom:1px solid #e6ebf0;color:#758397;\">Timeline</td>\n          <td style=\"padding:11px 12px;border-bottom:1px solid #e6ebf0;color:#26364a;\">{{ $('Normalize').item.json.timeline || 'Not provided' }}</td>\n        </tr>\n      </table>\n\n      <h2 style=\"margin:25px 0 10px;font-size:16px;color:#14243a;\">Energy problem or goal</h2>\n      <div style=\"padding:16px;background:#f5f8fa;border:1px solid #e6ebf0;border-radius:6px;font-size:14px;line-height:1.8;color:#455366;\">\n        {{ $('Normalize').item.json.main_problem || 'No problem description provided.' }}\n      </div>\n\n      <h2 style=\"margin:24px 0 10px;font-size:16px;color:#14243a;\">Why this lead received this score</h2>\n      <p style=\"margin:0;font-size:14px;line-height:1.8;color:#526174;\">\n        {{ $('Save Score').item.json.fields?.reason ?? $('Save Score').item.json.reason ?? 'No qualification explanation returned.' }}\n      </p>\n\n      <h2 style=\"margin:24px 0 10px;font-size:16px;color:#14243a;\">Suggested personal reply (review before sending)</h2>\n      <div style=\"padding:18px;background:#fbfcfd;border:1px solid #e3e8ee;border-radius:6px;font-size:14px;line-height:1.8;color:#455366;white-space:pre-line;\">\n        {{ $('Save Score').item.json.fields?.draft_reply ?? $('Save Score').item.json.draft_reply ?? 'No draft available.' }}\n      </div>\n\n      <div style=\"margin-top:24px;padding:17px 18px;background:#edf5f7;border-left:3px solid #75c8b2;border-radius:3px;\">\n        <p style=\"margin:0;font-size:13px;line-height:1.8;color:#344459;\">\n          <strong style=\"color:#14243a;\">Next step</strong><br>\n          {{ ($('Save Score').item.json.fields?.score ?? $('Save Score').item.json.score) === 'hot' ? 'Review the qualification evidence and arrange a short call if appropriate.' : ($('Save Score').item.json.fields?.score ?? $('Save Score').item.json.score) === 'warm' ? 'Monitor for the lead’s reply to the clarifying question. Take over the conversation when a response requires human judgement.' : ($('Save Score').item.json.fields?.score ?? $('Save Score').item.json.score) === 'cold' ? 'No immediate sales follow-up is required. Reassess if the lead provides clearer requirements.' : ($('Save Score').item.json.fields?.score ?? $('Save Score').item.json.score) === 'needs_review' ? 'AI scoring failed. Read the lead and score it by hand.' : 'Review the classification if needed. Do not pursue a sales conversation unless new information changes the assessment.' }}\n        </p>\n      </div>\n\n      <p style=\"margin:23px 0 0;font-size:12px;line-height:1.7;color:#8491a1;\">\n        Internal notification · Generated from the submitted lead information. Qualification is a recommendation, not a guarantee of buying intent.\n      </p>\n    </div>\n  </div>\n</div>\n",
         "options": {}
@@ -1198,31 +1139,24 @@
         400
       ],
       "id": "5b19e35c-f593-484b-bfb7-4e90fb23234b",
-      "name": "Warm LEAD ALERT AND REVIEW",
-      "webhookId": "9526d85d-2cae-4ecc-b2b1-e41601d30207",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "D4tZiLYqoCky1yew",
-          "name": "Gmail account"
-        }
-      }
+      "name": "Warm LEAD ALERT AND REVIEW"
     },
     {
       "parameters": {
         "operation": "update",
         "base": {
           "__rl": true,
-          "value": "app9YvPeHCg6Eb2bR",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
           "cachedResultName": "SideHub AI Intake",
-          "cachedResultUrl": "https://airtable.com/app9YvPeHCg6Eb2bR"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "table": {
           "__rl": true,
-          "value": "tblm0soHmb0EmXdfk",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "list",
           "cachedResultName": "Leads",
-          "cachedResultUrl": "https://airtable.com/app9YvPeHCg6Eb2bR/tblm0soHmb0EmXdfk"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -1520,13 +1454,7 @@
         400
       ],
       "id": "670dc1ea-ad1f-445f-bc5e-dcc45730e701",
-      "name": "Update record",
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "ojNy6x8fXsb3RQ9x",
-          "name": "Airtable Personal Access Token account"
-        }
-      }
+      "name": "Update record"
     },
     {
       "parameters": {
@@ -1538,12 +1466,12 @@
         "authentication": "airtableTokenApi",
         "baseId": {
           "__rl": true,
-          "value": "app9YvPeHCg6Eb2bR",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "id"
         },
         "tableId": {
           "__rl": true,
-          "value": "tblm0soHmb0EmXdfk",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "id"
         },
         "triggerField": "created_at",
@@ -1556,17 +1484,11 @@
       "position": [
         0,
         144
-      ],
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "ojNy6x8fXsb3RQ9x",
-          "name": "Airtable Personal Access Token account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
-        "sendTo": "fareedahadedayo08@gmail.com",
+        "sendTo": "seller@example.com",
         "subject": "=Lead needs manual review | {{ $('Normalize').item.json.business || $('Normalize').item.json.name }}",
         "emailType": "text",
         "message": "=The AI scoring step failed for this lead. Please read it and score it by hand.\n\nName: {{ $('Normalize').item.json.name }}\nEmail: {{ $('Normalize').item.json.email }}\nProperty or company: {{ $('Normalize').item.json.business }}\nProperty type: {{ $('Normalize').item.json.property_type }}\nLocation: {{ $('Normalize').item.json.location }}\nOwner or decision-maker: {{ $('Normalize').item.json.owns_property }}\nMonthly energy spend: {{ $('Normalize').item.json.monthly_energy_spend }}\nBudget: {{ $('Normalize').item.json.budget }}\nTimeline: {{ $('Normalize').item.json.timeline }}\n\nWhy they are considering solar:\n{{ $('Normalize').item.json.main_problem }}",
@@ -1581,14 +1503,7 @@
       "position": [
         1920,
         288
-      ],
-      "webhookId": "3d23cbc1-9d5f-427e-acb9-115bcc3df56b",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "D4tZiLYqoCky1yew",
-          "name": "Gmail account"
-        }
-      }
+      ]
     }
   ],
   "pinData": {
@@ -1836,8 +1751,7 @@
   },
   "versionId": "8432feaa-1e18-49c0-acfb-39cfd998dfba",
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "ad75c3103cb09de789ce1bfab34ce8fe4dba168dcb48419cb0d481cd765a80e2"
+    "templateCredsSetupCompleted": true
   },
   "nodeGroups": [],
   "id": "8tvI9rZVM7NlMY2I",
