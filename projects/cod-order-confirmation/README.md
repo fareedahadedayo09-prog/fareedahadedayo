@@ -94,4 +94,6 @@ The workflow export proves the node structure and configured logic, not successf
 
 ## Files
 
-The workflow export is currently stored at the repository root as `COD_Order_Confirmation_Availability_v2.json`. Review and sanitise the export before sharing or importing it elsewhere.
+The public workflow export is stored at the repository root as `COD_Order_Confirmation_Availability_v2.json`. Credential references, webhook IDs, personal email addresses, instance metadata, and live Airtable identifiers have been removed or replaced with placeholders. Import it only after configuring your own credentials, Airtable IDs, and webhook URLs.
+
+Evidence capture guide: [`evidence/README.md`](evidence/README.md). Real execution screenshots and test records still need to be added.
