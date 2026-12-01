@@ -135,7 +135,7 @@ export function Home() {
           </Reveal>
 
           <Reveal delay={80}>
-            <div className="principles">
+            <div className="principles principles--process">
               {methodology.map((step) => (
                 <div className="principle" key={step.n}>
                   <span className="principle__num">{step.n}</span>
