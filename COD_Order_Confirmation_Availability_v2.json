@@ -1,0 +1,2264 @@
+{
+  "name": "COD Order Confirmation (MVP + Availability)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## COD Order Confirmation (MVP)\n\n**Replace after import** (find and replace in the file before importing):\n- YOUR_AIRTABLE_BASE_ID (starts with app)\n- YOUR_ORDERS_TABLE_ID (starts with tbl)\n- YOUR_N8N_WEBHOOK_BASE (production webhook base, ends with /webhook)\n- SELLER_EMAIL_HERE\n\n**Then:** set the Airtable credential on every Airtable node and the Gmail credential on every Gmail node.\n\n**Airtable 'Orders' table fields:** Order ID, Customer Name, Customer Email, Customer Phone, Delivery Address, City, Product, Quantity (number), Unit Price (number), Order Total (number), Risk Score (number), Risk Level (single select: Low/Medium/High), Risk Reasons (text), Status (single select: Confirmation Pending / Call Required / Confirmed / Cancelled), Confirm Token (text), Reminder Sent (checkbox), Responded At (date with time), Created At (Created time field), **Requested Delivery Date (date, no time), Availability Confirmed (checkbox), Scheduled Delivery Date (date, set by the business only), Dispatch Status (single select: Scheduled / Out for Delivery / Delivered / Failed)**.\n\n**Four flows:** Availability Submit (customer submits delivery date + availability form, then Validate Availability, Route Result, Save Availability). Confirm now opens the form (no status change); Status becomes Confirmed only when the form is saved. Orders are de-duplicated by Order ID at intake. The form action URL in Build Form Page and the Confirm/Cancel links use the sidehustle1011 webhook base. Dispatch notifications are NOT built.\n\n**Original three flows:** Order Intake (Tally webhook), Confirm Link (customer click), Schedule (reminder after 60 min, escalate after 180 min).",
+        "height": 620,
+        "width": 560
+      },
+      "id": "528a5f26-240f-46cc-a33f-dc18d35a2b4a",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -608,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst p = (raw.body !== undefined ? raw.body : raw) || {};\nlet b = p;\nlet fallbackId = '';\nconst fields = (p.data && Array.isArray(p.data.fields)) ? p.data.fields : null;\nif (fields) {\n  const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');\n  const m = {};\n  for (const f of fields) {\n    let v = f.value;\n    if (Array.isArray(v)) {\n      const opts = f.options || [];\n      v = v.map((id) => (opts.find((o) => o.id === id) || {}).text || id).join(', ');\n    }\n    m[norm(f.label)] = v;\n  }\n  b = { orderId: m.orderid, customerName: m.customername, customerEmail: m.customeremail, customerPhone: m.customerphone, deliveryAddress: m.deliveryaddress, city: m.city, product: m.product, quantity: m.quantity, unitPrice: m.unitprice };\n  fallbackId = String(p.data.responseId || '');\n}\n\nconst clean = (v) => String(v == null ? '' : v).replace(/[<>&\"]/g, '').trim();\nconst num = (v) => Number(String(v == null ? '' : v).replace(/,/g, ''));\n\nconst orderId = clean(b.orderId) || fallbackId;\nconst customerName = clean(b.customerName);\nconst customerEmail = clean(b.customerEmail).toLowerCase();\nconst customerPhone = clean(b.customerPhone);\nconst deliveryAddress = clean(b.deliveryAddress);\nconst city = clean(b.city);\nconst product = clean(b.product);\nconst quantity = num(b.quantity);\nconst unitPrice = num(b.unitPrice);\n\nconst errors = [];\nif (!/^[A-Za-z0-9_-]{1,80}$/.test(orderId)) errors.push('invalid orderId');\nif (!customerName) errors.push('customerName required');\nif (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customerEmail)) errors.push('invalid email');\nconst digits = customerPhone.replace(/\\D/g, '');\nif (digits.length < 10 || digits.length > 15) errors.push('invalid phone');\nif (!deliveryAddress) errors.push('deliveryAddress required');\nif (!product) errors.push('product required');\nif (!Number.isInteger(quantity) || quantity <= 0) errors.push('invalid quantity');\nif (!(unitPrice > 0)) errors.push('invalid unitPrice');\n\nconst valid = errors.length === 0;\nconst orderTotal = valid ? Math.round(quantity * unitPrice * 100) / 100 : 0;\n\n// Simple rule-based risk score (amounts in NGN). Tune the thresholds per seller.\nlet score = 0;\nconst reasons = [];\nif (valid) {\n  if (orderTotal >= 100000) { score += 2; reasons.push('high order value'); }\n  else if (orderTotal >= 50000) { score += 1; reasons.push('medium order value'); }\n  if (quantity >= 5) { score += 1; reasons.push('large quantity'); }\n  if (deliveryAddress.length < 10) { score += 2; reasons.push('very short address'); }\n  if (!/^(\\+?234|0)\\d{10}$/.test(customerPhone.replace(/[\\s-]/g, ''))) { score += 1; reasons.push('non-Nigerian phone format'); }\n}\nconst riskLevel = score >= 3 ? 'High' : (score === 2 ? 'Medium' : 'Low');\n\nlet token = '';\nif (typeof crypto !== 'undefined' && crypto.randomUUID) token = crypto.randomUUID().replace(/-/g, '');\nwhile (token.length < 32) token += Math.random().toString(36).slice(2);\ntoken = token.slice(0, 32);\n\nreturn [{ json: { valid, errors: errors.join('; '), orderId, customerName, customerEmail, customerPhone, deliveryAddress, city, product, quantity, unitPrice, orderTotal, riskScore: score, riskLevel, riskReasons: reasons.join(', '), token } }];"
+      },
+      "id": "a373cc7b-5251-47ae-98cc-23f631af615a",
+      "name": "Validate and Score",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        592
+      ],
+      "notes": "Reads the Tally fields by label, validates, strips unsafe characters, computes the total, scores risk, creates the confirmation token."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1000000-0000-4000-8000-000000000004",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7fdfb4c4-07c8-4e20-b858-74c42e6be4f6",
+      "name": "Is Order Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        592
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app4s3yAbXaABUfyj",
+          "mode": "list",
+          "cachedResultName": "COD Order System",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblZEmt7IM3x5KQee",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Reminder Sent": false,
+            "Order ID": "={{ $json.orderId }}",
+            "Customer Name": "={{ $json.customerName }}",
+            "Customer Email": "={{ $json.customerEmail }}",
+            "Customer Phone": "={{ $json.customerPhone }}",
+            "Delivery Address": "={{ $json.deliveryAddress }}",
+            "City": "={{ $json.city }}",
+            "Product": "={{ $json.product }}",
+            "Quantity": "={{ $json.quantity }}",
+            "Unit Price": "={{ $json.unitPrice }}",
+            "Order Total": "={{ $json.orderTotal }}",
+            "Risk Score": "={{ $json.riskScore }}",
+            "Risk Level": "={{ $json.riskLevel }}",
+            "Status": "={{ $json.riskLevel === 'High' ? 'Call Required' : 'Confirmation Pending' }}",
+            "Confirm Token": "={{ $json.token }}",
+            "Created At": "={{ $now }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Order ID",
+              "displayName": "Order ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Customer Phone",
+              "displayName": "Customer Phone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Delivery Address",
+              "displayName": "Delivery Address",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Product",
+              "displayName": "Product",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Quantity",
+              "displayName": "Quantity",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Unit Price",
+              "displayName": "Unit Price",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Order Total",
+              "displayName": "Order Total",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Risk Score",
+              "displayName": "Risk Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Risk Level",
+              "displayName": "Risk Level",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Confirmation Pending",
+                  "value": "Confirmation Pending"
+                },
+                {
+                  "name": "Confirmed",
+                  "value": "Confirmed"
+                },
+                {
+                  "name": "Cancelled",
+                  "value": "Cancelled"
+                },
+                {
+                  "name": "Call Required",
+                  "value": "Call Required"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Confirm Token",
+              "displayName": "Confirm Token",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Responded At",
+              "displayName": "Responded At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Reminder Sent",
+              "displayName": "Reminder Sent",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "bb684592-fa07-4723-8076-2d4808a6597d",
+      "name": "Create Order",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        496
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "ojNy6x8fXsb3RQ9x",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "notes": "Saves the order. High-risk orders start as Call Required, all others as Confirmation Pending."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1000000-0000-4000-8000-000000000007",
+              "leftValue": "={{ $json.fields['Risk Level'] }}",
+              "rightValue": "High",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "66522a98-7924-4a40-b1d3-5fc5c2d44fa7",
+      "name": "Is High Risk?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        496
+      ],
+      "notes": "High risk: alert the seller to call. Otherwise email the customer a confirmation link."
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.fields['Customer Email'] }}",
+        "subject": "={{ (() => { const o = $('Validate and Score').item.json; return 'Hi ' + String(o.customerName).trim().split(' ')[0] + ', your ' + o.product + ' is almost yours 🎁'; })() }}",
+        "message": "={{ (() => {   const o = $('Validate and Score').item.json;   const first = String(o.customerName).trim().split(' ')[0];   const link = 'https://sidehustle1011.app.n8n.cloud/webhook/cod-confirm?id=' + $json.id + '&token=' + o.token;   const money = (n) => '₦' + Number(n).toLocaleString('en-US');   return '<div style=\"display:none;max-height:0;overflow:hidden;opacity:0\">One quick tap and your ' + o.product + ' is on its way to you.</div>'   + '<div style=\"background:#f4f1ea;padding:28px 12px;font-family:Arial,Helvetica,sans-serif\">'   + '<div style=\"max-width:560px;margin:auto;background:#ffffff;border-radius:14px;overflow:hidden;color:#2b2b2b;line-height:1.6\">'    + '<div style=\"background:#14532d;padding:26px 28px;text-align:center\"><div style=\"color:#ffffff;font-size:24px;font-weight:bold;letter-spacing:1px\">Zuri Gadgets</div><div style=\"color:#bbf7d0;font-size:13px;margin-top:4px\">Smart gadgets, delivered to your door</div></div>'    + '<div style=\"padding:30px 28px 8px\">'   + '<h2 style=\"margin:0 0 10px;font-size:22px;color:#14532d\">Hi ' + first + ', thank you for your order! 🎉</h2>'   + '<p style=\"margin:0 0 14px;font-size:15px\">We are so happy you chose us. Your <b>' + o.product + '</b> is packed in our minds already, and all we need now is a quick yes from you so we can get it moving.</p>'   + '</div>'    + '<div style=\"padding:0 28px\">'   + '<div style=\"background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:20px 22px;margin:8px 0 18px\">'   + '<div style=\"font-size:12px;letter-spacing:1px;color:#15803d;font-weight:bold\">YOUR ORDER</div>'   + '<div style=\"font-size:20px;font-weight:bold;margin:6px 0 2px\">' + o.product + '</div>'   + '<div style=\"color:#555;font-size:14px\">' + o.quantity + ' x ' + money(o.unitPrice) + '</div>'   + '<div style=\"border-top:1px dashed #86efac;margin:14px 0 10px\"></div>'   + '<table style=\"width:100%;border-collapse:collapse\"><tr><td style=\"font-size:14px;color:#555\">Total to pay when it arrives</td><td style=\"text-align:right;font-size:20px;font-weight:bold;color:#14532d\">' + money(o.orderTotal) + '</td></tr></table>'   + '<div style=\"font-size:12px;color:#777;margin-top:6px\">Order number: ' + o.orderId + '</div>'   + '</div>'    + '<div style=\"background:#faf7f2;border-radius:12px;padding:16px 20px;margin-bottom:22px;font-size:14px\">'   + '<div style=\"font-size:12px;letter-spacing:1px;color:#92400e;font-weight:bold;margin-bottom:6px\">WHERE WE ARE SENDING IT</div>'   + o.customerName + '<br>' + o.deliveryAddress + ', ' + o.city + '<br>Phone: ' + o.customerPhone   + '</div>'    + '<p style=\"font-size:15px;margin:0 0 16px\">Does everything look right, ' + first + '? Tap below and we will dispatch it straight away.</p>'   + '<div style=\"text-align:center;margin:0 0 12px\"><a href=\"' + link + '&action=confirm\" style=\"display:inline-block;padding:15px 34px;background:#15803d;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:16px\">Yes, confirm my order</a></div>'   + '<div style=\"text-align:center;margin:0 0 24px\"><a href=\"' + link + '&action=cancel\" style=\"color:#b91c1c;font-size:13px;text-decoration:underline\">No, please cancel this order</a></div>'   + '</div>'    + '<div style=\"background:#f9fafb;border-top:1px solid #eee;padding:18px 28px;font-size:12.5px;color:#666\">'   + '<b>Good to know:</b> you only pay in cash when your order arrives. Our rider will call you before reaching you, so please keep your phone close. If you did not place this order, just tap cancel, or reply to this email and we will sort it out.<br><br>With love,<br><b>The Zuri Gadgets Team</b>'   + '</div>'    + '</div></div>'; })() }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "015572e3-a642-4efe-a46f-7bcd800fdbd7",
+      "name": "Send Confirmation Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1168,
+        592
+      ],
+      "webhookId": "ee82794e-6db9-4ba0-87cd-9ccdaf38a651",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "D4tZiLYqoCky1yew",
+          "name": "Gmail account"
+        }
+      },
+      "notes": "Emails the customer Confirm and Cancel links carrying the record ID and secret token."
+    },
+    {
+      "parameters": {
+        "sendTo": "fareedahadedayo08@gmail.com",
+        "subject": "={{ 'Call before dispatch: high-risk order ' + $('Validate and Score').item.json.orderId }}",
+        "message": "={{ (() => {\n  const o = $('Validate and Score').item.json;\n  const money = (n) => '₦' + Number(n).toLocaleString('en-US');\n  const tel = 'tel:' + String(o.customerPhone).replace(/[^0-9+]/g, '');\n  return '<div style=\"font-family:Arial,sans-serif;max-width:560px;margin:auto;line-height:1.5;color:#222\">'\n  + '<div style=\"background:#b45309;color:#fff;padding:18px 24px;border-radius:8px 8px 0 0\"><h2 style=\"margin:0\">High-risk order: call before dispatch</h2></div>'\n  + '<div style=\"border:1px solid #e5e5e5;border-top:0;padding:24px;border-radius:0 0 8px 8px\">'\n  + '<p style=\"margin-top:0\">This order was flagged by the risk check, so no confirmation email was sent to the customer. Please phone them and confirm the details before you dispatch.</p>'\n  + '<div style=\"background:#fff7ed;border:1px solid #fdba74;padding:14px 16px;border-radius:6px;margin-bottom:18px\"><b>Why it was flagged</b><br>' + o.riskReasons + '<br><span style=\"color:#666\">Risk score: ' + o.riskScore + '</span></div>'\n  + '<table style=\"width:100%;border-collapse:collapse;margin-bottom:18px\">'\n  + '<tr><td style=\"padding:7px 0;color:#666\">Order number</td><td style=\"padding:7px 0;text-align:right\"><b>' + o.orderId + '</b></td></tr>'\n  + '<tr><td style=\"padding:7px 0;color:#666\">Item</td><td style=\"padding:7px 0;text-align:right\">' + o.product + ' x ' + o.quantity + '</td></tr>'\n  + '<tr><td style=\"padding:7px 0;color:#666\">Total on delivery</td><td style=\"padding:7px 0;text-align:right\"><b>' + money(o.orderTotal) + '</b></td></tr>'\n  + '</table>'\n  + '<div style=\"background:#f6f6f6;padding:14px 16px;border-radius:6px;margin-bottom:20px\"><b>Customer</b><br>' + o.customerName + '<br>' + o.customerPhone + '<br>' + o.customerEmail + '<br><br><b>Address</b><br>' + o.deliveryAddress + ', ' + o.city + '</div>'\n  + '<p><a href=\"' + tel + '\" style=\"display:inline-block;padding:13px 26px;background:#15803d;color:#fff;text-decoration:none;border-radius:6px;font-weight:bold\">Call ' + o.customerName + '</a></p>'\n  + '<p style=\"color:#666;font-size:13px\"><b>On the call, check:</b> the delivery address and landmark, that they can pay the full amount in cash, and that they still want the order. Then update the Status in Airtable.</p>'\n  + '</div></div>';\n})() }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "d40a01bf-de74-48a5-aa3e-d376aff8406a",
+      "name": "Alert Seller High Risk",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1168,
+        400
+      ],
+      "webhookId": "f2757d32-a2ab-4612-9e06-eb4f363e7bdc",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "D4tZiLYqoCky1yew",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "=fareedahadedayo08@gmail.com",
+        "subject": "={{ 'Invalid COD order submission: ' + ($json.orderId || 'no order ID') }}",
+        "message": "={{ '<div style=\"font-family:Arial,sans-serif;max-width:540px;line-height:1.5\"><h3>An order submission was rejected.</h3><p><b>Problems:</b> ' + $json.errors + '<br><b>Customer:</b> ' + $json.customerName + '<br><b>Phone:</b> ' + $json.customerPhone + '<br><b>Email:</b> ' + $json.customerEmail + '</p></div>' }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "be5fe3f4-40dc-4f77-bea2-0961c5b71df5",
+      "name": "Alert Seller Invalid Order",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        688
+      ],
+      "webhookId": "30b1a030-7ae5-45b7-978d-c2ec06c93358",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "D4tZiLYqoCky1yew",
+          "name": "Gmail account"
+        }
+      },
+      "notes": "Invalid submissions are never silently dropped. The seller sees what was wrong."
+    },
+    {
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "value": "app4s3yAbXaABUfyj",
+          "mode": "list",
+          "cachedResultName": "COD Order System",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblZEmt7IM3x5KQee",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+        },
+        "id": "={{ $json.query.id }}",
+        "options": {}
+      },
+      "id": "0d42f67d-3244-4ee6-9c7c-e569d312ee1a",
+      "name": "Get Order",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        272,
+        1056
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "ojNy6x8fXsb3RQ9x",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "notes": "Fetches the order by record ID. A bad or missing ID goes to the error page."
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---- Verify Token and State (patched; only the marked lines changed) ----\nconst rec = $input.first().json;\nconst f = rec.fields || rec;\nconst q = $('Confirmation/Cancellation Link').first().json.query || {};\nconst bad = (message) => [{ json: { ok: false, message } }];\n\nconst token = String(q.token || '').trim();\nif (!f['Confirm Token'] || String(f['Confirm Token']).trim() !== token) return bad('This link is not valid or has expired.');\nif (q.action !== 'confirm' && q.action !== 'cancel') return bad('This link is not valid or has expired.');\n\nconst status = f['Status'];\nif (status === 'Confirmed' || status === 'Cancelled') {\n  return bad('This order was already ' + String(status).toLowerCase() + '. No further action is needed.');\n}\n\nconst confirmed = q.action === 'confirm';\nconst orderId = String(f['Order ID'] || '');\nconst first = String(f['Customer Name'] || '').trim().split(' ')[0] || 'there';\nconst product = String(f['Product'] || 'order');\nconst total = '\\u20a6' + Number(f['Order Total'] || 0).toLocaleString('en-US');\n\nreturn [{ json: {\n  ok: true,\n  action: q.action,                                   // NEW\n  recordId: rec.id,\n  token,                                              // NEW (for the form's hidden field)\n  orderId, first, product,                            // NEW (form page)\n  newStatus: confirmed ? 'Confirmed' : 'Cancelled',   // only used by the cancel path now\n  heading: 'Order cancelled',                         // CHANGED: only the cancel path reaches Respond Page\n  icon: 'cancel',\n  message: 'No problem, ' + first + '. Your order for ' + product + ' (' + orderId + ') has been cancelled and you will not be charged anything. We would love to see you again anytime.'\n} }];\n"
+      },
+      "id": "9bffc7f0-f3fc-40df-99bf-1943a83901a4",
+      "name": "Verify Token and State",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        992
+      ],
+      "notes": "Checks token and state. Cancel path goes to Update Order Status; confirm path opens the availability form (no status change yet)."
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "app4s3yAbXaABUfyj",
+          "mode": "list",
+          "cachedResultName": "COD Order System",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblZEmt7IM3x5KQee",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Reminder Sent": false,
+            "Status": "={{ $json.newStatus }}",
+            "id": "={{ $json.recordId }}",
+            "Responded At": "={{ new Date().toISOString() }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Order ID",
+              "displayName": "Order ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Customer Phone",
+              "displayName": "Customer Phone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Delivery Address",
+              "displayName": "Delivery Address",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Product",
+              "displayName": "Product",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Quantity",
+              "displayName": "Quantity",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Unit Price",
+              "displayName": "Unit Price",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Order Total",
+              "displayName": "Order Total",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Risk Score",
+              "displayName": "Risk Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Risk Level",
+              "displayName": "Risk Level",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Confirmation Pending",
+                  "value": "Confirmation Pending"
+                },
+                {
+                  "name": "Confirmed",
+                  "value": "Confirmed"
+                },
+                {
+                  "name": "Cancelled",
+                  "value": "Cancelled"
+                },
+                {
+                  "name": "Call Required",
+                  "value": "Call Required"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Confirm Token",
+              "displayName": "Confirm Token",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Responded At",
+              "displayName": "Responded At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Reminder Sent",
+              "displayName": "Reminder Sent",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "8c9e97ea-da1c-4115-840f-37ff4259de8b",
+      "name": "Update Order Status",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        1168,
+        912
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "ojNy6x8fXsb3RQ9x",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "notes": "Cancel path only: sets the order to Cancelled and records when the customer responded. Confirmation is now saved by Save Availability."
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ (() => {\n  let d = $json;\n  if (!d.message) { for (const n of ['Validate Availability', 'Verify Token and State']) { try { const x = $(n).first().json; if (x && x.message) { d = x; break; } } catch (e) {} } }\n  const message = d.message || 'This link is not valid or has expired. If you need help, reply to your order email and we will sort it out.';\n  const heading = d.heading || 'Zuri Gadgets';\n  const icon = d.icon === 'ok'\n    ? '<div style=\"width:64px;height:64px;line-height:64px;border-radius:50%;background:#dcfce7;color:#15803d;font-size:34px;margin:0 auto 16px\">✓</div>'\n    : (d.icon === 'cancel' ? '<div style=\"width:64px;height:64px;line-height:64px;border-radius:50%;background:#f3f4f6;color:#6b7280;font-size:30px;margin:0 auto 16px\">✕</div>' : '');\n  return '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Zuri Gadgets</title></head><body style=\"margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f1ea\"><div style=\"background:#14532d;padding:20px 24px;text-align:center\"><b style=\"color:#fff;font-size:22px;letter-spacing:1px\">Zuri Gadgets</b></div><div style=\"max-width:480px;margin:40px auto;padding:36px 28px;background:#fff;border-radius:14px;text-align:center\">' + icon + '<h2 style=\"margin:0 0 12px;color:#14532d\">' + heading + '</h2><p style=\"line-height:1.7;color:#444;margin:0\">' + message + '</p></div></body></html>';\n})() }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "d3dede61-de3a-486e-ae67-fba22ad057d9",
+      "name": "Respond Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1168,
+        1056
+      ],
+      "notes": "Simple result page for every outcome: success, already used, or invalid link."
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app4s3yAbXaABUfyj",
+          "mode": "list",
+          "cachedResultName": "COD Order System",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblZEmt7IM3x5KQee",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+        },
+        "filterByFormula": "=AND({Status}='Confirmation Pending',NOT({Reminder Sent}),DATETIME_DIFF(NOW(),CREATED_TIME(),'minutes')>=60)",
+        "options": {}
+      },
+      "id": "ecd97b73-c1da-4d7b-98c5-21c8cb98e3ef",
+      "name": "Find Due Reminders",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        272,
+        1280
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "ojNy6x8fXsb3RQ9x",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "notes": "Pending orders older than 60 minutes with no reminder yet. Change 60 to adjust."
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['Customer Email'] }}",
+        "subject": "={{ (() => { const src = $json; const f = Object.assign({}, src, src.fields || {}); const first = String(f['Customer Name'] || '').trim().split(' ')[0] || 'there'; return first + ', your ' + (f['Product'] || 'order') + ' is still waiting for you 💚'; })() }}",
+        "message": "={{ (() => {\n  const src = $json;\n  const f = Object.assign({}, src, src.fields || {});\n  const first = String(f['Customer Name'] || '').trim().split(' ')[0] || 'there';\n  const product = f['Product'] || 'order';\n  const link = 'https://sidehustle1011.app.n8n.cloud/webhook/cod-confirm?id=' + src.id + '&token=' + f['Confirm Token'];\n  const money = (n) => '₦' + Number(n || 0).toLocaleString('en-US');\n  return '<div style=\"display:none;max-height:0;overflow:hidden;opacity:0\">We are holding your ' + product + ' for you. One tap and it is on its way.</div>'\n  + '<div style=\"background:#f4f1ea;padding:28px 12px;font-family:Arial,Helvetica,sans-serif\">'\n  + '<div style=\"max-width:560px;margin:auto;background:#ffffff;border-radius:14px;overflow:hidden;color:#2b2b2b;line-height:1.6\">'\n\n  + '<div style=\"background:#14532d;padding:26px 28px;text-align:center\"><div style=\"color:#ffffff;font-size:24px;font-weight:bold;letter-spacing:1px\">Zuri Gadgets</div><div style=\"color:#bbf7d0;font-size:13px;margin-top:4px\">Smart gadgets, delivered to your door</div></div>'\n\n  + '<div style=\"padding:30px 28px 8px\">'\n  + '<h2 style=\"margin:0 0 10px;font-size:22px;color:#14532d\">Hi ' + first + ', we are still holding your order 💚</h2>'\n  + '<p style=\"margin:0 0 14px;font-size:15px\">Just a gentle nudge. We noticed you have not confirmed your order yet, and we would hate for you to miss out. Your <b>' + product + '</b> is set aside for you, and one quick tap is all it takes to get it moving.</p>'\n  + '</div>'\n\n  + '<div style=\"padding:0 28px\">'\n  + '<div style=\"background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:20px 22px;margin:8px 0 18px\">'\n  + '<div style=\"font-size:12px;letter-spacing:1px;color:#15803d;font-weight:bold\">WAITING FOR YOU</div>'\n  + '<div style=\"font-size:20px;font-weight:bold;margin:6px 0 2px\">' + product + '</div>'\n  + '<div style=\"color:#555;font-size:14px\">Quantity: ' + (f['Quantity'] || '-') + '</div>'\n  + '<div style=\"border-top:1px dashed #86efac;margin:14px 0 10px\"></div>'\n  + '<table style=\"width:100%;border-collapse:collapse\"><tr><td style=\"font-size:14px;color:#555\">Total to pay when it arrives</td><td style=\"text-align:right;font-size:20px;font-weight:bold;color:#14532d\">' + money(f['Order Total']) + '</td></tr></table>'\n  + '<div style=\"font-size:12px;color:#777;margin-top:6px\">Order number: ' + (f['Order ID'] || '-') + '</div>'\n  + '</div>'\n\n  + '<div style=\"background:#faf7f2;border-radius:12px;padding:16px 20px;margin-bottom:22px;font-size:14px\">'\n  + '<div style=\"font-size:12px;letter-spacing:1px;color:#92400e;font-weight:bold;margin-bottom:6px\">DELIVERING TO</div>'\n  + (f['Customer Name'] || '') + '<br>' + (f['Delivery Address'] || '') + (f['City'] ? ', ' + f['City'] : '') + '<br>Phone: ' + (f['Customer Phone'] || '')\n  + '</div>'\n\n  + '<p style=\"font-size:15px;margin:0 0 16px\">If all of that looks right, ' + first + ', tap below and we will dispatch it straight away.</p>'\n  + '<div style=\"text-align:center;margin:0 0 12px\"><a href=\"' + link + '&action=confirm\" style=\"display:inline-block;padding:15px 34px;background:#15803d;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:16px\">Yes, confirm my order</a></div>'\n  + '<div style=\"text-align:center;margin:0 0 24px\"><a href=\"' + link + '&action=cancel\" style=\"color:#b91c1c;font-size:13px;text-decoration:underline\">Changed your mind? Cancel this order</a></div>'\n  + '</div>'\n\n  + '<div style=\"background:#f9fafb;border-top:1px solid #eee;padding:18px 28px;font-size:12.5px;color:#666\">'\n  + 'No pressure at all. If the timing is not right, you can cancel above and order again whenever you like. If you did not place this order, just tap cancel or reply to this email.<br><br>Warmly,<br><b>The Zuri Gadgets Team</b>'\n  + '</div>'\n\n  + '</div></div>';\n})() }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "aebe52a5-3f3d-4aae-a8f3-073f9c45644c",
+      "name": "Send Reminder Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        496,
+        1280
+      ],
+      "webhookId": "c6d14565-a006-4961-8b94-f62fbb8217e4",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "D4tZiLYqoCky1yew",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "app4s3yAbXaABUfyj",
+          "mode": "list",
+          "cachedResultName": "COD Order System",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblZEmt7IM3x5KQee",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Find Due Reminders').item.json.id }}",
+            "Reminder Sent": true
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true
+            },
+            {
+              "id": "Order ID",
+              "displayName": "Order ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Customer Phone",
+              "displayName": "Customer Phone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Delivery Address",
+              "displayName": "Delivery Address",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Product",
+              "displayName": "Product",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Quantity",
+              "displayName": "Quantity",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Unit Price",
+              "displayName": "Unit Price",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Order Total",
+              "displayName": "Order Total",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Risk Score",
+              "displayName": "Risk Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Risk Level",
+              "displayName": "Risk Level",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Confirmation Pending",
+                  "value": "Confirmation Pending"
+                },
+                {
+                  "name": "Confirmed",
+                  "value": "Confirmed"
+                },
+                {
+                  "name": "Cancelled",
+                  "value": "Cancelled"
+                },
+                {
+                  "name": "Call Required",
+                  "value": "Call Required"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Confirm Token",
+              "displayName": "Confirm Token",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Responded At",
+              "displayName": "Responded At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Reminder Sent",
+              "displayName": "Reminder Sent",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "38ea060f-7f08-4444-bd30-8f114fca480b",
+      "name": "Mark Reminder Sent",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        1280
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "ojNy6x8fXsb3RQ9x",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "notes": "Ticks Reminder Sent so the customer is not reminded twice."
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "app4s3yAbXaABUfyj",
+          "mode": "list",
+          "cachedResultName": "COD Order System",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblZEmt7IM3x5KQee",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+        },
+        "filterByFormula": "AND({Status}='Confirmation Pending',DATETIME_DIFF(NOW(),CREATED_TIME(),'minutes')>=180)",
+        "options": {}
+      },
+      "id": "038c23f0-69fe-4721-8af5-03c3bd17ec16",
+      "name": "Find Due Escalations",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        272,
+        1472
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "ojNy6x8fXsb3RQ9x",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "notes": "Pending orders older than 180 minutes. Change 180 to adjust."
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "app4s3yAbXaABUfyj",
+          "mode": "list",
+          "cachedResultName": "COD Order System",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblZEmt7IM3x5KQee",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "Status": "Call Required"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true
+            },
+            {
+              "id": "Order ID",
+              "displayName": "Order ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Customer Email",
+              "displayName": "Customer Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Customer Phone",
+              "displayName": "Customer Phone",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Delivery Address",
+              "displayName": "Delivery Address",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "City",
+              "displayName": "City",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Product",
+              "displayName": "Product",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Quantity",
+              "displayName": "Quantity",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Unit Price",
+              "displayName": "Unit Price",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Order Total",
+              "displayName": "Order Total",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Risk Score",
+              "displayName": "Risk Score",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Risk Level",
+              "displayName": "Risk Level",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Confirmation Pending",
+                  "value": "Confirmation Pending"
+                },
+                {
+                  "name": "Confirmed",
+                  "value": "Confirmed"
+                },
+                {
+                  "name": "Cancelled",
+                  "value": "Cancelled"
+                },
+                {
+                  "name": "Call Required",
+                  "value": "Call Required"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Confirm Token",
+              "displayName": "Confirm Token",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Created At",
+              "displayName": "Created At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Responded At",
+              "displayName": "Responded At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Reminder Sent",
+              "displayName": "Reminder Sent",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "db7e2652-5199-4c6d-b46d-f8383bce1433",
+      "name": "Mark Call Required",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        496,
+        1472
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "ojNy6x8fXsb3RQ9x",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "notes": "Moves the unanswered order to Call Required."
+    },
+    {
+      "parameters": {
+        "sendTo": "reedahadedayo@gmail.com",
+        "subject": "={{ 'No reply yet: please call about order ' + (($('Find Due Escalations').item.json.fields || $('Find Due Escalations').item.json)['Order ID'] || '') }}",
+        "message": "={{ (() => {\n  const src = $('Find Due Escalations').item.json;\n  const f = Object.assign({}, src, src.fields || {});\n  const v = (k) => (f[k] === undefined || f[k] === null || f[k] === '') ? '-' : f[k];\n  const total = f['Order Total'] ? '₦' + Number(f['Order Total']).toLocaleString('en-US') : '-';\n  const tel = 'tel:' + String(f['Customer Phone'] || '').replace(/[^0-9+]/g, '');\n  return '<div style=\"font-family:Arial,sans-serif;max-width:560px;margin:auto;line-height:1.5;color:#222\">'\n  + '<div style=\"background:#1d4ed8;color:#fff;padding:18px 24px;border-radius:8px 8px 0 0\"><h2 style=\"margin:0\">Customer has not replied: please call</h2></div>'\n  + '<div style=\"border:1px solid #e5e5e5;border-top:0;padding:24px;border-radius:0 0 8px 8px\">'\n  + '<p style=\"margin-top:0\">We emailed this customer a confirmation link and a reminder, but they have not responded. The order is now marked <b>Call Required</b> in Airtable. Please phone them before dispatching.</p>'\n  + '<table style=\"width:100%;border-collapse:collapse;margin-bottom:18px\">'\n  + '<tr><td style=\"padding:7px 0;color:#666\">Order number</td><td style=\"padding:7px 0;text-align:right\"><b>' + v('Order ID') + '</b></td></tr>'\n  + '<tr><td style=\"padding:7px 0;color:#666\">Item</td><td style=\"padding:7px 0;text-align:right\">' + v('Product') + ' x ' + v('Quantity') + '</td></tr>'\n  + '<tr><td style=\"padding:7px 0;color:#666\">Total on delivery</td><td style=\"padding:7px 0;text-align:right\"><b>' + total + '</b></td></tr>'\n  + '</table>'\n  + '<div style=\"background:#f6f6f6;padding:14px 16px;border-radius:6px;margin-bottom:20px\"><b>Customer</b><br>' + v('Customer Name') + '<br>' + v('Customer Phone') + '<br>' + v('Customer Email') + '<br><br><b>Address</b><br>' + v('Delivery Address') + ', ' + v('City') + '</div>'\n  + '<p><a href=\"' + tel + '\" style=\"display:inline-block;padding:13px 26px;background:#15803d;color:#fff;text-decoration:none;border-radius:6px;font-weight:bold\">Call ' + v('Customer Name') + '</a></p>'\n  + '<p style=\"color:#666;font-size:13px\">If they confirm on the phone, change the Status in Airtable to Confirmed. If they cannot be reached or decline, set it to Cancelled.</p>'\n  + '</div></div>';\n})() }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "30dd4306-d5e7-4bf5-be31-a847d3721d39",
+      "name": "Alert Seller Unanswered",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        1472
+      ],
+      "webhookId": "d5433f01-60db-409e-a905-55a32e7c42a7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "D4tZiLYqoCky1yew",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cod-order",
+        "options": {}
+      },
+      "id": "7dca657e-0cd6-468d-ae42-7d745f2033bf",
+      "name": "Order Intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        48,
+        592
+      ],
+      "webhookId": "b1000000-0000-4000-8000-000000000001",
+      "notes": "Receives the Tally form webhook (or plain JSON for testing) and replies 200 immediately."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1000000-0000-4000-8000-000000000015",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f8138e9a-2d8f-41df-866f-5a626e3db962",
+      "name": "State OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        992
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 6
+            }
+          ]
+        }
+      },
+      "id": "574122c7-0e57-4e47-a9ad-d9879ca1c0d3",
+      "name": "Every 6 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        1376
+      ]
+    },
+    {
+      "parameters": {
+        "path": "cod-confirm",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "0a8faee2-4f64-422d-90e3-0c86e3413552",
+      "name": "Confirmation/Cancellation Link",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        48,
+        1056
+      ],
+      "webhookId": "b1000000-0000-4000-8000-000000000002",
+      "notes": "Customer clicks Confirm or Cancel. Query: id, token, action."
+    },
+    {
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "value": "app4s3yAbXaABUfyj",
+          "mode": "list",
+          "cachedResultName": "COD Order System",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblZEmt7IM3x5KQee",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+        },
+        "operation": "search",
+        "filterByFormula": "={{ \"{Order ID}='\" + $json.orderId + \"'\" }}",
+        "options": {}
+      },
+      "id": "3763353b-b952-4130-809f-e2b6cd93e6ab",
+      "name": "Find Existing Order",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        300
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "ojNy6x8fXsb3RQ9x",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "notes": "Looks for an existing record with the same Order ID so retries and double submissions do not create duplicates.",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const exists = $input.all().some(i => i.json && i.json.id);\nif (exists) return [];\nreturn [{ json: $('Validate and Score').first().json }];"
+      },
+      "id": "7cc10294-285e-4c99-8e7d-0f2cba397117",
+      "name": "Skip If Duplicate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        944,
+        300
+      ],
+      "notes": "Stops quietly if the Order ID already exists; otherwise passes the original order data on to Create Order."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cc014eec-da92-41f6-808b-108f42d446bb",
+              "leftValue": "={{ $json.action }}",
+              "rightValue": "confirm",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e4a134db-87cc-4052-a644-6d019aae1212",
+      "name": "Is Confirm?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        944,
+        1000
+      ],
+      "notes": "Confirm opens the availability form. Cancel keeps the existing cancel path."
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---- Build Form Page (n8n Code node) ----\nconst d = $input.first().json;\nconst MIN_LEAD_DAYS = 1, MAX_AHEAD_DAYS = 14;   // keep in sync with Validate Availability\nconst esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst tz = 'Africa/Lagos';\nconst today = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());\nconst addDays = (s, n) => { const x = new Date(s + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };\nconst minDate = addDays(today, MIN_LEAD_DAYS), maxDate = addDays(today, MAX_AHEAD_DAYS);\nconst prev = /^\\d{4}-\\d{2}-\\d{2}$/.test(d.prevDate || '') ? d.prevDate : '';\nconst err = d.error ? '<div style=\"background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:14px\">' + esc(d.error) + '</div>' : '';\nconst html = '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Zuri Gadgets</title></head>'\n+ '<body style=\"margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f1ea\"><div style=\"background:#14532d;padding:20px 24px;text-align:center\"><b style=\"color:#fff;font-size:22px;letter-spacing:1px\">Zuri Gadgets</b></div>'\n+ '<div style=\"max-width:480px;margin:40px auto;padding:32px 28px;background:#fff;border-radius:14px\">'\n+ '<h2 style=\"margin:0 0 8px;color:#14532d\">When should we deliver, ' + esc(d.first) + '?</h2>'\n+ '<p style=\"margin:0 0 20px;color:#444;line-height:1.6\">Pick the day you would like to receive your <b>' + esc(d.product) + '</b> (order ' + esc(d.orderId) + '). We will confirm the final date with you.</p>' + err\n+ '<form method=\"POST\" action=\"https://sidehustle1011.app.n8n.cloud/webhook/cod-availability\">'\n+ '<input type=\"hidden\" name=\"id\" value=\"' + esc(d.recordId) + '\"><input type=\"hidden\" name=\"token\" value=\"' + esc(d.token) + '\">'\n+ '<label style=\"display:block;font-weight:bold;margin-bottom:6px;color:#2b2b2b\">Preferred delivery date</label>'\n+ '<input type=\"date\" name=\"deliveryDate\" required min=\"' + minDate + '\" max=\"' + maxDate + '\" value=\"' + prev + '\" style=\"width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:18px\">'\n+ '<label style=\"display:flex;gap:10px;align-items:flex-start;margin-bottom:22px;color:#2b2b2b;line-height:1.5\"><input type=\"checkbox\" name=\"available\" value=\"yes\" required style=\"margin-top:4px;width:18px;height:18px\"><span>I will be available to receive my order on this date and can pay the full amount in cash on delivery.</span></label>'\n+ '<button type=\"submit\" style=\"width:100%;padding:14px;background:#15803d;color:#fff;border:0;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer\">Confirm my order</button>'\n+ '</form></div></body></html>';\nreturn [{ json: { html } }];\n"
+      },
+      "id": "afb7398f-c3c8-4041-8117-b4e217ed4538",
+      "name": "Build Form Page",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        1200
+      ],
+      "notes": "Builds the delivery date + availability form (also used to re-show the form with an error)."
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.html }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "d25a501e-1f03-4ebc-b78a-29b94162d662",
+      "name": "Respond Form",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1392,
+        1200
+      ],
+      "notes": "Serves the availability form page."
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cod-availability",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "4b6edbb7-baec-4ffc-81d5-25adfa321e29",
+      "name": "Availability Submit",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        48,
+        1700
+      ],
+      "webhookId": "3d1502de-a55f-4b9a-8f92-f3bd49a34290",
+      "notes": "Receives the availability form POST: id, token, deliveryDate, available."
+    },
+    {
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "value": "app4s3yAbXaABUfyj",
+          "mode": "list",
+          "cachedResultName": "COD Order System",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblZEmt7IM3x5KQee",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+        },
+        "id": "={{ $json.body.id }}",
+        "options": {}
+      },
+      "id": "c82b0069-7445-4862-878f-fee0deee0db4",
+      "name": "Get Order (Availability)",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        272,
+        1700
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "ojNy6x8fXsb3RQ9x",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "notes": "Fetches the order by record ID from the form. A bad or missing ID goes to the error page.",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---- Validate Availability (n8n Code node, \"Run once for all items\") ----\nconst rec = $input.first().json;\nconst f = rec.fields || rec;\nconst body = $('Availability Submit').first().json.body || {};\n\n// Change these in BOTH this node and \"Build Form Page\"\nconst MIN_LEAD_DAYS = 1;       // earliest = tomorrow\nconst MAX_AHEAD_DAYS = 14;     // latest = 14 days out\nconst BLOCKED_WEEKDAYS = [];   // e.g. [0] to block Sundays (0=Sun)\n\nconst out = (o) => [{ json: o }];\nconst fatal = (message) => out({ kind: 'fatal', message });\n\nconst token = String(body.token || '').trim();\nif (!f['Confirm Token'] || String(f['Confirm Token']).trim() !== token) return fatal('This link is not valid or has expired.');\n\nconst status = f['Status'];\nif (status === 'Cancelled') return fatal('This order was cancelled, so a delivery date cannot be set. If this is a mistake, please reply to your order email.');\nif (status === 'Confirmed') {\n  const d = f['Requested Delivery Date'];\n  return fatal('This order is already confirmed' + (d ? ' with a requested delivery date of ' + d : '') + '. No further action is needed.');\n}\nif (status !== 'Confirmation Pending' && status !== 'Call Required') return fatal('This link is not valid or has expired.');\n\nconst tz = 'Africa/Lagos';\nconst today = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());\nconst addDays = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };\nconst minDate = addDays(today, MIN_LEAD_DAYS);\nconst maxDate = addDays(today, MAX_AHEAD_DAYS);\n\nconst date = String(body.deliveryDate || '').trim();\nlet error = '';\nconst parsed = new Date(date + 'T00:00:00Z');\nif (!/^\\d{4}-\\d{2}-\\d{2}$/.test(date) || isNaN(parsed) || parsed.toISOString().slice(0, 10) !== date) error = 'Please choose a valid delivery date.';\nelse if (date < minDate) error = 'Please choose a date from ' + minDate + ' onwards.';\nelse if (date > maxDate) error = 'Please choose a date on or before ' + maxDate + '.';\nelse if (BLOCKED_WEEKDAYS.includes(parsed.getUTCDay())) error = 'We do not deliver on that day. Please pick another date.';\nif (!error && body.available !== 'yes') error = 'Please tick the box to confirm you will be available to receive your order.';\n\nconst first = String(f['Customer Name'] || '').trim().split(' ')[0] || 'there';\nconst product = String(f['Product'] || 'order');\nconst orderId = String(f['Order ID'] || '');\n\nif (error) return out({ kind: 'retry', recordId: rec.id, token, first, product, orderId, prevDate: /^\\d{4}-\\d{2}-\\d{2}$/.test(date) ? date : '', error });\n\nconst nice = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(parsed);\nconst total = '\\u20a6' + Number(f['Order Total'] || 0).toLocaleString('en-US');\nreturn out({\n  kind: 'save', recordId: rec.id, requestedDate: date,\n  heading: 'Order confirmed, ' + first + '!', icon: 'ok',\n  message: 'Thank you. Your ' + product + ' (order ' + orderId + ') is confirmed and we have recorded ' + nice + ' as your requested delivery date. We will confirm the final delivery date once your order is scheduled, and our rider will contact you on dispatch day. Please keep ' + total + ' ready in cash.'\n});\n"
+      },
+      "id": "c3d744dd-7206-4f6a-8ded-24492173c591",
+      "name": "Validate Availability",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        496,
+        1700
+      ],
+      "notes": "Re-checks token and order state, validates the date window and the availability checkbox. Outputs kind = save | retry | fatal."
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "b416afd0-949b-432e-8e0a-f97dd755314b",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "save",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "save"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ad88de14-e090-4518-b543-cc1295227658",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "retry",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "retry"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "303b617b-41cc-49ef-9ae7-c1cfdc5c9dc2",
+                    "leftValue": "={{ $json.kind }}",
+                    "rightValue": "fatal",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "fatal"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c9903033-6bb1-4271-b47a-d1fe36f23406",
+      "name": "Route Result",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        720,
+        1700
+      ],
+      "notes": "save -> Airtable, retry -> form with error, fatal -> message page."
+    },
+    {
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "value": "app4s3yAbXaABUfyj",
+          "mode": "list",
+          "cachedResultName": "COD Order System",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblZEmt7IM3x5KQee",
+          "mode": "list",
+          "cachedResultName": "Orders",
+          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+        },
+        "operation": "update",
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.recordId }}",
+            "Status": "Confirmed",
+            "Requested Delivery Date": "={{ $json.requestedDate }}",
+            "Availability Confirmed": true,
+            "Responded At": "={{ new Date().toISOString() }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Requested Delivery Date",
+              "displayName": "Requested Delivery Date",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Availability Confirmed",
+              "displayName": "Availability Confirmed",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Responded At",
+              "displayName": "Responded At",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "ee6a5b19-35f5-4895-b0fd-fc8f20552ca8",
+      "name": "Save Availability",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.1,
+      "position": [
+        944,
+        1600
+      ],
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "ojNy6x8fXsb3RQ9x",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "notes": "Confirms the order and records the customer's REQUESTED delivery date. Never writes Scheduled Delivery Date (business-only)."
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Validate and Score": {
+      "main": [
+        [
+          {
+            "node": "Is Order Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Order Valid?": {
+      "main": [
+        [
+          {
+            "node": "Find Existing Order",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Alert Seller Invalid Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Order": {
+      "main": [
+        [
+          {
+            "node": "Is High Risk?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is High Risk?": {
+      "main": [
+        [
+          {
+            "node": "Alert Seller High Risk",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Confirmation Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Order": {
+      "main": [
+        [
+          {
+            "node": "Verify Token and State",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify Token and State": {
+      "main": [
+        [
+          {
+            "node": "State OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Order Status": {
+      "main": [
+        [
+          {
+            "node": "Respond Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Due Reminders": {
+      "main": [
+        [
+          {
+            "node": "Send Reminder Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Reminder Email": {
+      "main": [
+        [
+          {
+            "node": "Mark Reminder Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Due Escalations": {
+      "main": [
+        [
+          {
+            "node": "Mark Call Required",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Call Required": {
+      "main": [
+        [
+          {
+            "node": "Alert Seller Unanswered",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order Intake": {
+      "main": [
+        [
+          {
+            "node": "Validate and Score",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "State OK?": {
+      "main": [
+        [
+          {
+            "node": "Is Confirm?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every 6 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Find Due Reminders",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Find Due Escalations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirmation/Cancellation Link": {
+      "main": [
+        [
+          {
+            "node": "Get Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Existing Order": {
+      "main": [
+        [
+          {
+            "node": "Skip If Duplicate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip If Duplicate": {
+      "main": [
+        [
+          {
+            "node": "Create Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Confirm?": {
+      "main": [
+        [
+          {
+            "node": "Build Form Page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Update Order Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Form Page": {
+      "main": [
+        [
+          {
+            "node": "Respond Form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Availability Submit": {
+      "main": [
+        [
+          {
+            "node": "Get Order (Availability)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Order (Availability)": {
+      "main": [
+        [
+          {
+            "node": "Validate Availability",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Availability": {
+      "main": [
+        [
+          {
+            "node": "Route Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Result": {
+      "main": [
+        [
+          {
+            "node": "Save Availability",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Form Page",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Availability": {
+      "main": [
+        [
+          {
+            "node": "Respond Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "dynamic",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "680b5e4a-0663-4b91-9bdb-8bb8e961c201",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ad75c3103cb09de789ce1bfab34ce8fe4dba168dcb48419cb0d481cd765a80e2"
+  },
+  "nodeGroups": [],
+  "id": "8gDJluk6QWfp3X6A",
+  "tags": []
+}
