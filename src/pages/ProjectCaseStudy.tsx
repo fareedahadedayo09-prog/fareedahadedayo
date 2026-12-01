@@ -15,9 +15,9 @@ function TechnicalExpander({ project }: { project: Project }) {
       <button type="button" className="expander__btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span className="expander__title">
           <span className="mono" style={{ color: 'var(--text-faint)', fontSize: '0.72rem', letterSpacing: '0.12em', textTransform: 'uppercase', marginRight: '0.8rem' }}>
-            For technical visitors
+            For engineers
           </span>
-          <span style={{ fontWeight: 600 }}>Technical implementation, testing &amp; limitations</span>
+          <span style={{ fontWeight: 600 }}>Technical detail</span>
         </span>
         <span className="expander__chevron" aria-hidden="true">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -211,9 +211,6 @@ export function ProjectCaseStudy() {
               </h2>
             </div>
             <p style={{ fontSize: '1.02rem' }}>{project.problem.summary}</p>
-            <p className="muted" style={{ fontSize: '0.95rem', lineHeight: 1.7 }}>
-              <strong style={{ color: 'var(--text)' }}>Why it matters to the business.</strong> {project.problem.whyItMatters}
-            </p>
             <ul className="bullets" style={{ marginTop: '1rem' }}>
               {project.problem.bullets.map((b, i) => <li key={i}>{b}</li>)}
             </ul>

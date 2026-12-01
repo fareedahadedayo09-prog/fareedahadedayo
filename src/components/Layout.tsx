@@ -253,7 +253,6 @@ function Footer() {
             <div className="stack-sm">
               <span className="eyebrow">Explore</span>
               <div className="stack-sm">
-                <HashLink to="/#problems" className="faint">Problems</HashLink>
                 <HashLink to="/#services" className="faint">Services</HashLink>
                 <Link to="/projects" className="faint">Projects</Link>
                 <HashLink to="/#process" className="faint">Process</HashLink>

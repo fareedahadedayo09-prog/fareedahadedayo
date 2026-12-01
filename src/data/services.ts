@@ -21,7 +21,7 @@ export const services: Service[] = [
     id: 'order-workflows',
     title: 'E-commerce order workflow automation',
     summary:
-      'Automated checks, confirmations and exception handling for incoming orders, especially cash-on-delivery and manual-confirmation flows.',
+      'Automated checks, confirmations and exception handling for incoming orders, especially cash-on-delivery.',
     detail:
       'Bring pricing, configured checks, confirmations and record-keeping into one workflow, with a clear path for orders that need attention.',
     projectRef: 'order-confirmation-risk-check',
@@ -30,7 +30,7 @@ export const services: Service[] = [
     id: 'support-triage',
     title: 'Customer enquiry and support triage',
     summary:
-      'Structuring incoming enquiries so they can be categorised, prioritised and routed without being lost.',
+      'Enquiries categorised, prioritised and routed instead of sitting in one inbox.',
     detail:
       'Capture relevant details up front, sort enquiries by type and design a clear handoff for cases that need a person.',
   },
@@ -38,7 +38,7 @@ export const services: Service[] = [
     id: 'returns',
     title: 'Returns and refunds workflow automation',
     summary:
-      'Consistent application of return-policy rules, with explicit escalation for anything the policy does not cover cleanly.',
+      'Return-policy rules applied consistently, with a clear path for disputed cases.',
     detail:
       'Design a workflow to validate requests, apply policy rules and identify unusual or disputed cases for human review.',
     projectRef: 'returns-refunds-handler',
@@ -47,7 +47,7 @@ export const services: Service[] = [
     id: 'lifecycle',
     title: 'Abandoned-cart and customer lifecycle automation',
     summary:
-      'Follow-up messages and lifecycle sequences that are triggered by what the customer actually did, not by a generic schedule.',
+      'Follow-up triggered by what the customer actually did, not a generic schedule.',
     detail:
       'Prototype-stage lifecycle workflows that connect order events to timed follow-up messages, with logic for customer segments and opt-out handling. Currently demonstrated as a prototype, not a live store integration.',
     projectRef: 'glowlab-lifecycle',
