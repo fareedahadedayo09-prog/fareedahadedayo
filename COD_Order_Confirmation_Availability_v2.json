@@ -3,7 +3,7 @@
   "nodes": [
     {
       "parameters": {
-        "content": "## COD Order Confirmation (MVP)\n\n**Replace after import** (find and replace in the file before importing):\n- YOUR_AIRTABLE_BASE_ID (starts with app)\n- YOUR_ORDERS_TABLE_ID (starts with tbl)\n- YOUR_N8N_WEBHOOK_BASE (production webhook base, ends with /webhook)\n- SELLER_EMAIL_HERE\n\n**Then:** set the Airtable credential on every Airtable node and the Gmail credential on every Gmail node.\n\n**Airtable 'Orders' table fields:** Order ID, Customer Name, Customer Email, Customer Phone, Delivery Address, City, Product, Quantity (number), Unit Price (number), Order Total (number), Risk Score (number), Risk Level (single select: Low/Medium/High), Risk Reasons (text), Status (single select: Confirmation Pending / Call Required / Confirmed / Cancelled), Confirm Token (text), Reminder Sent (checkbox), Responded At (date with time), Created At (Created time field), **Requested Delivery Date (date, no time), Availability Confirmed (checkbox), Scheduled Delivery Date (date, set by the business only), Dispatch Status (single select: Scheduled / Out for Delivery / Delivered / Failed)**.\n\n**Four flows:** Availability Submit (customer submits delivery date + availability form, then Validate Availability, Route Result, Save Availability). Confirm now opens the form (no status change); Status becomes Confirmed only when the form is saved. Orders are de-duplicated by Order ID at intake. The form action URL in Build Form Page and the Confirm/Cancel links use the sidehustle1011 webhook base. Dispatch notifications are NOT built.\n\n**Original three flows:** Order Intake (Tally webhook), Confirm Link (customer click), Schedule (reminder after 60 min, escalate after 180 min).",
+        "content": "## COD Order Confirmation (MVP)\n\n**Replace after import** (find and replace in the file before importing):\n- YOUR_AIRTABLE_BASE_ID\n- YOUR_AIRTABLE_TABLE_ID\n- YOUR_N8N_HOST (replace https://YOUR_N8N_HOST with your n8n instance domain)\n- seller@example.com\n\n**Then:** set the Airtable credential on every Airtable node and the Gmail credential on every Gmail node.\n\n**Airtable 'Orders' table fields:** Order ID, Customer Name, Customer Email, Customer Phone, Delivery Address, City, Product, Quantity (number), Unit Price (number), Order Total (number), Risk Score (number), Risk Level (single select: Low/Medium/High), Risk Reasons (text), Status (single select: Confirmation Pending / Call Required / Confirmed / Cancelled), Confirm Token (text), Reminder Sent (checkbox), Responded At (date with time), Created At (Created time field), **Requested Delivery Date (date, no time), Availability Confirmed (checkbox), Scheduled Delivery Date (date, set by the business only), Dispatch Status (single select: Scheduled / Out for Delivery / Delivered / Failed)**.\n\n**Four flows:** Availability Submit (customer submits delivery date + availability form, then Validate Availability, Route Result, Save Availability). Confirm now opens the form (no status change); Status becomes Confirmed only when the form is saved. Orders are de-duplicated by Order ID at intake. The form action URL in Build Form Page and the Confirm/Cancel links use the sidehustle1011 webhook base. Dispatch notifications are NOT built.\n\n**Original three flows:** Order Intake (Tally webhook), Confirm Link (customer click), Schedule (reminder after 60 min, escalate after 180 min).",
         "height": 620,
         "width": 560
       },
@@ -69,17 +69,17 @@
         "operation": "create",
         "base": {
           "__rl": true,
-          "value": "app4s3yAbXaABUfyj",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
           "cachedResultName": "COD Order System",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "table": {
           "__rl": true,
-          "value": "tblZEmt7IM3x5KQee",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "list",
           "cachedResultName": "Orders",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -324,12 +324,6 @@
         720,
         496
       ],
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "ojNy6x8fXsb3RQ9x",
-          "name": "Airtable Personal Access Token account"
-        }
-      },
       "notes": "Saves the order. High-risk orders start as Call Required, all others as Confirmation Pending."
     },
     {
@@ -370,7 +364,7 @@
       "parameters": {
         "sendTo": "={{ $json.fields['Customer Email'] }}",
         "subject": "={{ (() => { const o = $('Validate and Score').item.json; return 'Hi ' + String(o.customerName).trim().split(' ')[0] + ', your ' + o.product + ' is almost yours 🎁'; })() }}",
-        "message": "={{ (() => {   const o = $('Validate and Score').item.json;   const first = String(o.customerName).trim().split(' ')[0];   const link = 'https://sidehustle1011.app.n8n.cloud/webhook/cod-confirm?id=' + $json.id + '&token=' + o.token;   const money = (n) => '₦' + Number(n).toLocaleString('en-US');   return '<div style=\"display:none;max-height:0;overflow:hidden;opacity:0\">One quick tap and your ' + o.product + ' is on its way to you.</div>'   + '<div style=\"background:#f4f1ea;padding:28px 12px;font-family:Arial,Helvetica,sans-serif\">'   + '<div style=\"max-width:560px;margin:auto;background:#ffffff;border-radius:14px;overflow:hidden;color:#2b2b2b;line-height:1.6\">'    + '<div style=\"background:#14532d;padding:26px 28px;text-align:center\"><div style=\"color:#ffffff;font-size:24px;font-weight:bold;letter-spacing:1px\">Zuri Gadgets</div><div style=\"color:#bbf7d0;font-size:13px;margin-top:4px\">Smart gadgets, delivered to your door</div></div>'    + '<div style=\"padding:30px 28px 8px\">'   + '<h2 style=\"margin:0 0 10px;font-size:22px;color:#14532d\">Hi ' + first + ', thank you for your order! 🎉</h2>'   + '<p style=\"margin:0 0 14px;font-size:15px\">We are so happy you chose us. Your <b>' + o.product + '</b> is packed in our minds already, and all we need now is a quick yes from you so we can get it moving.</p>'   + '</div>'    + '<div style=\"padding:0 28px\">'   + '<div style=\"background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:20px 22px;margin:8px 0 18px\">'   + '<div style=\"font-size:12px;letter-spacing:1px;color:#15803d;font-weight:bold\">YOUR ORDER</div>'   + '<div style=\"font-size:20px;font-weight:bold;margin:6px 0 2px\">' + o.product + '</div>'   + '<div style=\"color:#555;font-size:14px\">' + o.quantity + ' x ' + money(o.unitPrice) + '</div>'   + '<div style=\"border-top:1px dashed #86efac;margin:14px 0 10px\"></div>'   + '<table style=\"width:100%;border-collapse:collapse\"><tr><td style=\"font-size:14px;color:#555\">Total to pay when it arrives</td><td style=\"text-align:right;font-size:20px;font-weight:bold;color:#14532d\">' + money(o.orderTotal) + '</td></tr></table>'   + '<div style=\"font-size:12px;color:#777;margin-top:6px\">Order number: ' + o.orderId + '</div>'   + '</div>'    + '<div style=\"background:#faf7f2;border-radius:12px;padding:16px 20px;margin-bottom:22px;font-size:14px\">'   + '<div style=\"font-size:12px;letter-spacing:1px;color:#92400e;font-weight:bold;margin-bottom:6px\">WHERE WE ARE SENDING IT</div>'   + o.customerName + '<br>' + o.deliveryAddress + ', ' + o.city + '<br>Phone: ' + o.customerPhone   + '</div>'    + '<p style=\"font-size:15px;margin:0 0 16px\">Does everything look right, ' + first + '? Tap below and we will dispatch it straight away.</p>'   + '<div style=\"text-align:center;margin:0 0 12px\"><a href=\"' + link + '&action=confirm\" style=\"display:inline-block;padding:15px 34px;background:#15803d;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:16px\">Yes, confirm my order</a></div>'   + '<div style=\"text-align:center;margin:0 0 24px\"><a href=\"' + link + '&action=cancel\" style=\"color:#b91c1c;font-size:13px;text-decoration:underline\">No, please cancel this order</a></div>'   + '</div>'    + '<div style=\"background:#f9fafb;border-top:1px solid #eee;padding:18px 28px;font-size:12.5px;color:#666\">'   + '<b>Good to know:</b> you only pay in cash when your order arrives. Our rider will call you before reaching you, so please keep your phone close. If you did not place this order, just tap cancel, or reply to this email and we will sort it out.<br><br>With love,<br><b>The Zuri Gadgets Team</b>'   + '</div>'    + '</div></div>'; })() }}",
+        "message": "={{ (() => {   const o = $('Validate and Score').item.json;   const first = String(o.customerName).trim().split(' ')[0];   const link = 'https://YOUR_N8N_HOST/webhook/cod-confirm?id=' + $json.id + '&token=' + o.token;   const money = (n) => '₦' + Number(n).toLocaleString('en-US');   return '<div style=\"display:none;max-height:0;overflow:hidden;opacity:0\">One quick tap and your ' + o.product + ' is on its way to you.</div>'   + '<div style=\"background:#f4f1ea;padding:28px 12px;font-family:Arial,Helvetica,sans-serif\">'   + '<div style=\"max-width:560px;margin:auto;background:#ffffff;border-radius:14px;overflow:hidden;color:#2b2b2b;line-height:1.6\">'    + '<div style=\"background:#14532d;padding:26px 28px;text-align:center\"><div style=\"color:#ffffff;font-size:24px;font-weight:bold;letter-spacing:1px\">Zuri Gadgets</div><div style=\"color:#bbf7d0;font-size:13px;margin-top:4px\">Smart gadgets, delivered to your door</div></div>'    + '<div style=\"padding:30px 28px 8px\">'   + '<h2 style=\"margin:0 0 10px;font-size:22px;color:#14532d\">Hi ' + first + ', thank you for your order! 🎉</h2>'   + '<p style=\"margin:0 0 14px;font-size:15px\">We are so happy you chose us. Your <b>' + o.product + '</b> is packed in our minds already, and all we need now is a quick yes from you so we can get it moving.</p>'   + '</div>'    + '<div style=\"padding:0 28px\">'   + '<div style=\"background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:20px 22px;margin:8px 0 18px\">'   + '<div style=\"font-size:12px;letter-spacing:1px;color:#15803d;font-weight:bold\">YOUR ORDER</div>'   + '<div style=\"font-size:20px;font-weight:bold;margin:6px 0 2px\">' + o.product + '</div>'   + '<div style=\"color:#555;font-size:14px\">' + o.quantity + ' x ' + money(o.unitPrice) + '</div>'   + '<div style=\"border-top:1px dashed #86efac;margin:14px 0 10px\"></div>'   + '<table style=\"width:100%;border-collapse:collapse\"><tr><td style=\"font-size:14px;color:#555\">Total to pay when it arrives</td><td style=\"text-align:right;font-size:20px;font-weight:bold;color:#14532d\">' + money(o.orderTotal) + '</td></tr></table>'   + '<div style=\"font-size:12px;color:#777;margin-top:6px\">Order number: ' + o.orderId + '</div>'   + '</div>'    + '<div style=\"background:#faf7f2;border-radius:12px;padding:16px 20px;margin-bottom:22px;font-size:14px\">'   + '<div style=\"font-size:12px;letter-spacing:1px;color:#92400e;font-weight:bold;margin-bottom:6px\">WHERE WE ARE SENDING IT</div>'   + o.customerName + '<br>' + o.deliveryAddress + ', ' + o.city + '<br>Phone: ' + o.customerPhone   + '</div>'    + '<p style=\"font-size:15px;margin:0 0 16px\">Does everything look right, ' + first + '? Tap below and we will dispatch it straight away.</p>'   + '<div style=\"text-align:center;margin:0 0 12px\"><a href=\"' + link + '&action=confirm\" style=\"display:inline-block;padding:15px 34px;background:#15803d;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:16px\">Yes, confirm my order</a></div>'   + '<div style=\"text-align:center;margin:0 0 24px\"><a href=\"' + link + '&action=cancel\" style=\"color:#b91c1c;font-size:13px;text-decoration:underline\">No, please cancel this order</a></div>'   + '</div>'    + '<div style=\"background:#f9fafb;border-top:1px solid #eee;padding:18px 28px;font-size:12.5px;color:#666\">'   + '<b>Good to know:</b> you only pay in cash when your order arrives. Our rider will call you before reaching you, so please keep your phone close. If you did not place this order, just tap cancel, or reply to this email and we will sort it out.<br><br>With love,<br><b>The Zuri Gadgets Team</b>'   + '</div>'    + '</div></div>'; })() }}",
         "options": {
           "appendAttribution": false
         }
@@ -383,18 +377,11 @@
         1168,
         592
       ],
-      "webhookId": "ee82794e-6db9-4ba0-87cd-9ccdaf38a651",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "D4tZiLYqoCky1yew",
-          "name": "Gmail account"
-        }
-      },
       "notes": "Emails the customer Confirm and Cancel links carrying the record ID and secret token."
     },
     {
       "parameters": {
-        "sendTo": "fareedahadedayo08@gmail.com",
+        "sendTo": "seller@example.com",
         "subject": "={{ 'Call before dispatch: high-risk order ' + $('Validate and Score').item.json.orderId }}",
         "message": "={{ (() => {\n  const o = $('Validate and Score').item.json;\n  const money = (n) => '₦' + Number(n).toLocaleString('en-US');\n  const tel = 'tel:' + String(o.customerPhone).replace(/[^0-9+]/g, '');\n  return '<div style=\"font-family:Arial,sans-serif;max-width:560px;margin:auto;line-height:1.5;color:#222\">'\n  + '<div style=\"background:#b45309;color:#fff;padding:18px 24px;border-radius:8px 8px 0 0\"><h2 style=\"margin:0\">High-risk order: call before dispatch</h2></div>'\n  + '<div style=\"border:1px solid #e5e5e5;border-top:0;padding:24px;border-radius:0 0 8px 8px\">'\n  + '<p style=\"margin-top:0\">This order was flagged by the risk check, so no confirmation email was sent to the customer. Please phone them and confirm the details before you dispatch.</p>'\n  + '<div style=\"background:#fff7ed;border:1px solid #fdba74;padding:14px 16px;border-radius:6px;margin-bottom:18px\"><b>Why it was flagged</b><br>' + o.riskReasons + '<br><span style=\"color:#666\">Risk score: ' + o.riskScore + '</span></div>'\n  + '<table style=\"width:100%;border-collapse:collapse;margin-bottom:18px\">'\n  + '<tr><td style=\"padding:7px 0;color:#666\">Order number</td><td style=\"padding:7px 0;text-align:right\"><b>' + o.orderId + '</b></td></tr>'\n  + '<tr><td style=\"padding:7px 0;color:#666\">Item</td><td style=\"padding:7px 0;text-align:right\">' + o.product + ' x ' + o.quantity + '</td></tr>'\n  + '<tr><td style=\"padding:7px 0;color:#666\">Total on delivery</td><td style=\"padding:7px 0;text-align:right\"><b>' + money(o.orderTotal) + '</b></td></tr>'\n  + '</table>'\n  + '<div style=\"background:#f6f6f6;padding:14px 16px;border-radius:6px;margin-bottom:20px\"><b>Customer</b><br>' + o.customerName + '<br>' + o.customerPhone + '<br>' + o.customerEmail + '<br><br><b>Address</b><br>' + o.deliveryAddress + ', ' + o.city + '</div>'\n  + '<p><a href=\"' + tel + '\" style=\"display:inline-block;padding:13px 26px;background:#15803d;color:#fff;text-decoration:none;border-radius:6px;font-weight:bold\">Call ' + o.customerName + '</a></p>'\n  + '<p style=\"color:#666;font-size:13px\"><b>On the call, check:</b> the delivery address and landmark, that they can pay the full amount in cash, and that they still want the order. Then update the Status in Airtable.</p>'\n  + '</div></div>';\n})() }}",
         "options": {
@@ -408,18 +395,11 @@
       "position": [
         1168,
         400
-      ],
-      "webhookId": "f2757d32-a2ab-4612-9e06-eb4f363e7bdc",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "D4tZiLYqoCky1yew",
-          "name": "Gmail account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
-        "sendTo": "=fareedahadedayo08@gmail.com",
+        "sendTo": "=seller@example.com",
         "subject": "={{ 'Invalid COD order submission: ' + ($json.orderId || 'no order ID') }}",
         "message": "={{ '<div style=\"font-family:Arial,sans-serif;max-width:540px;line-height:1.5\"><h3>An order submission was rejected.</h3><p><b>Problems:</b> ' + $json.errors + '<br><b>Customer:</b> ' + $json.customerName + '<br><b>Phone:</b> ' + $json.customerPhone + '<br><b>Email:</b> ' + $json.customerEmail + '</p></div>' }}",
         "options": {
@@ -434,30 +414,23 @@
         720,
         688
       ],
-      "webhookId": "30b1a030-7ae5-45b7-978d-c2ec06c93358",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "D4tZiLYqoCky1yew",
-          "name": "Gmail account"
-        }
-      },
       "notes": "Invalid submissions are never silently dropped. The seller sees what was wrong."
     },
     {
       "parameters": {
         "base": {
           "__rl": true,
-          "value": "app4s3yAbXaABUfyj",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
           "cachedResultName": "COD Order System",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "table": {
           "__rl": true,
-          "value": "tblZEmt7IM3x5KQee",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "list",
           "cachedResultName": "Orders",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "id": "={{ $json.query.id }}",
         "options": {}
@@ -470,12 +443,6 @@
         272,
         1056
       ],
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "ojNy6x8fXsb3RQ9x",
-          "name": "Airtable Personal Access Token account"
-        }
-      },
       "onError": "continueErrorOutput",
       "notes": "Fetches the order by record ID. A bad or missing ID goes to the error page."
     },
@@ -498,17 +465,17 @@
         "operation": "update",
         "base": {
           "__rl": true,
-          "value": "app4s3yAbXaABUfyj",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
           "cachedResultName": "COD Order System",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "table": {
           "__rl": true,
-          "value": "tblZEmt7IM3x5KQee",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "list",
           "cachedResultName": "Orders",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -753,12 +720,6 @@
         1168,
         912
       ],
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "ojNy6x8fXsb3RQ9x",
-          "name": "Airtable Personal Access Token account"
-        }
-      },
       "notes": "Cancel path only: sets the order to Cancelled and records when the customer responded. Confirmation is now saved by Save Availability."
     },
     {
@@ -791,17 +752,17 @@
         "operation": "search",
         "base": {
           "__rl": true,
-          "value": "app4s3yAbXaABUfyj",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
           "cachedResultName": "COD Order System",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "table": {
           "__rl": true,
-          "value": "tblZEmt7IM3x5KQee",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "list",
           "cachedResultName": "Orders",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "filterByFormula": "=AND({Status}='Confirmation Pending',NOT({Reminder Sent}),DATETIME_DIFF(NOW(),CREATED_TIME(),'minutes')>=60)",
         "options": {}
@@ -814,19 +775,13 @@
         272,
         1280
       ],
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "ojNy6x8fXsb3RQ9x",
-          "name": "Airtable Personal Access Token account"
-        }
-      },
       "notes": "Pending orders older than 60 minutes with no reminder yet. Change 60 to adjust."
     },
     {
       "parameters": {
         "sendTo": "={{ $json['Customer Email'] }}",
         "subject": "={{ (() => { const src = $json; const f = Object.assign({}, src, src.fields || {}); const first = String(f['Customer Name'] || '').trim().split(' ')[0] || 'there'; return first + ', your ' + (f['Product'] || 'order') + ' is still waiting for you 💚'; })() }}",
-        "message": "={{ (() => {\n  const src = $json;\n  const f = Object.assign({}, src, src.fields || {});\n  const first = String(f['Customer Name'] || '').trim().split(' ')[0] || 'there';\n  const product = f['Product'] || 'order';\n  const link = 'https://sidehustle1011.app.n8n.cloud/webhook/cod-confirm?id=' + src.id + '&token=' + f['Confirm Token'];\n  const money = (n) => '₦' + Number(n || 0).toLocaleString('en-US');\n  return '<div style=\"display:none;max-height:0;overflow:hidden;opacity:0\">We are holding your ' + product + ' for you. One tap and it is on its way.</div>'\n  + '<div style=\"background:#f4f1ea;padding:28px 12px;font-family:Arial,Helvetica,sans-serif\">'\n  + '<div style=\"max-width:560px;margin:auto;background:#ffffff;border-radius:14px;overflow:hidden;color:#2b2b2b;line-height:1.6\">'\n\n  + '<div style=\"background:#14532d;padding:26px 28px;text-align:center\"><div style=\"color:#ffffff;font-size:24px;font-weight:bold;letter-spacing:1px\">Zuri Gadgets</div><div style=\"color:#bbf7d0;font-size:13px;margin-top:4px\">Smart gadgets, delivered to your door</div></div>'\n\n  + '<div style=\"padding:30px 28px 8px\">'\n  + '<h2 style=\"margin:0 0 10px;font-size:22px;color:#14532d\">Hi ' + first + ', we are still holding your order 💚</h2>'\n  + '<p style=\"margin:0 0 14px;font-size:15px\">Just a gentle nudge. We noticed you have not confirmed your order yet, and we would hate for you to miss out. Your <b>' + product + '</b> is set aside for you, and one quick tap is all it takes to get it moving.</p>'\n  + '</div>'\n\n  + '<div style=\"padding:0 28px\">'\n  + '<div style=\"background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:20px 22px;margin:8px 0 18px\">'\n  + '<div style=\"font-size:12px;letter-spacing:1px;color:#15803d;font-weight:bold\">WAITING FOR YOU</div>'\n  + '<div style=\"font-size:20px;font-weight:bold;margin:6px 0 2px\">' + product + '</div>'\n  + '<div style=\"color:#555;font-size:14px\">Quantity: ' + (f['Quantity'] || '-') + '</div>'\n  + '<div style=\"border-top:1px dashed #86efac;margin:14px 0 10px\"></div>'\n  + '<table style=\"width:100%;border-collapse:collapse\"><tr><td style=\"font-size:14px;color:#555\">Total to pay when it arrives</td><td style=\"text-align:right;font-size:20px;font-weight:bold;color:#14532d\">' + money(f['Order Total']) + '</td></tr></table>'\n  + '<div style=\"font-size:12px;color:#777;margin-top:6px\">Order number: ' + (f['Order ID'] || '-') + '</div>'\n  + '</div>'\n\n  + '<div style=\"background:#faf7f2;border-radius:12px;padding:16px 20px;margin-bottom:22px;font-size:14px\">'\n  + '<div style=\"font-size:12px;letter-spacing:1px;color:#92400e;font-weight:bold;margin-bottom:6px\">DELIVERING TO</div>'\n  + (f['Customer Name'] || '') + '<br>' + (f['Delivery Address'] || '') + (f['City'] ? ', ' + f['City'] : '') + '<br>Phone: ' + (f['Customer Phone'] || '')\n  + '</div>'\n\n  + '<p style=\"font-size:15px;margin:0 0 16px\">If all of that looks right, ' + first + ', tap below and we will dispatch it straight away.</p>'\n  + '<div style=\"text-align:center;margin:0 0 12px\"><a href=\"' + link + '&action=confirm\" style=\"display:inline-block;padding:15px 34px;background:#15803d;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:16px\">Yes, confirm my order</a></div>'\n  + '<div style=\"text-align:center;margin:0 0 24px\"><a href=\"' + link + '&action=cancel\" style=\"color:#b91c1c;font-size:13px;text-decoration:underline\">Changed your mind? Cancel this order</a></div>'\n  + '</div>'\n\n  + '<div style=\"background:#f9fafb;border-top:1px solid #eee;padding:18px 28px;font-size:12.5px;color:#666\">'\n  + 'No pressure at all. If the timing is not right, you can cancel above and order again whenever you like. If you did not place this order, just tap cancel or reply to this email.<br><br>Warmly,<br><b>The Zuri Gadgets Team</b>'\n  + '</div>'\n\n  + '</div></div>';\n})() }}",
+        "message": "={{ (() => {\n  const src = $json;\n  const f = Object.assign({}, src, src.fields || {});\n  const first = String(f['Customer Name'] || '').trim().split(' ')[0] || 'there';\n  const product = f['Product'] || 'order';\n  const link = 'https://YOUR_N8N_HOST/webhook/cod-confirm?id=' + src.id + '&token=' + f['Confirm Token'];\n  const money = (n) => '₦' + Number(n || 0).toLocaleString('en-US');\n  return '<div style=\"display:none;max-height:0;overflow:hidden;opacity:0\">We are holding your ' + product + ' for you. One tap and it is on its way.</div>'\n  + '<div style=\"background:#f4f1ea;padding:28px 12px;font-family:Arial,Helvetica,sans-serif\">'\n  + '<div style=\"max-width:560px;margin:auto;background:#ffffff;border-radius:14px;overflow:hidden;color:#2b2b2b;line-height:1.6\">'\n\n  + '<div style=\"background:#14532d;padding:26px 28px;text-align:center\"><div style=\"color:#ffffff;font-size:24px;font-weight:bold;letter-spacing:1px\">Zuri Gadgets</div><div style=\"color:#bbf7d0;font-size:13px;margin-top:4px\">Smart gadgets, delivered to your door</div></div>'\n\n  + '<div style=\"padding:30px 28px 8px\">'\n  + '<h2 style=\"margin:0 0 10px;font-size:22px;color:#14532d\">Hi ' + first + ', we are still holding your order 💚</h2>'\n  + '<p style=\"margin:0 0 14px;font-size:15px\">Just a gentle nudge. We noticed you have not confirmed your order yet, and we would hate for you to miss out. Your <b>' + product + '</b> is set aside for you, and one quick tap is all it takes to get it moving.</p>'\n  + '</div>'\n\n  + '<div style=\"padding:0 28px\">'\n  + '<div style=\"background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:20px 22px;margin:8px 0 18px\">'\n  + '<div style=\"font-size:12px;letter-spacing:1px;color:#15803d;font-weight:bold\">WAITING FOR YOU</div>'\n  + '<div style=\"font-size:20px;font-weight:bold;margin:6px 0 2px\">' + product + '</div>'\n  + '<div style=\"color:#555;font-size:14px\">Quantity: ' + (f['Quantity'] || '-') + '</div>'\n  + '<div style=\"border-top:1px dashed #86efac;margin:14px 0 10px\"></div>'\n  + '<table style=\"width:100%;border-collapse:collapse\"><tr><td style=\"font-size:14px;color:#555\">Total to pay when it arrives</td><td style=\"text-align:right;font-size:20px;font-weight:bold;color:#14532d\">' + money(f['Order Total']) + '</td></tr></table>'\n  + '<div style=\"font-size:12px;color:#777;margin-top:6px\">Order number: ' + (f['Order ID'] || '-') + '</div>'\n  + '</div>'\n\n  + '<div style=\"background:#faf7f2;border-radius:12px;padding:16px 20px;margin-bottom:22px;font-size:14px\">'\n  + '<div style=\"font-size:12px;letter-spacing:1px;color:#92400e;font-weight:bold;margin-bottom:6px\">DELIVERING TO</div>'\n  + (f['Customer Name'] || '') + '<br>' + (f['Delivery Address'] || '') + (f['City'] ? ', ' + f['City'] : '') + '<br>Phone: ' + (f['Customer Phone'] || '')\n  + '</div>'\n\n  + '<p style=\"font-size:15px;margin:0 0 16px\">If all of that looks right, ' + first + ', tap below and we will dispatch it straight away.</p>'\n  + '<div style=\"text-align:center;margin:0 0 12px\"><a href=\"' + link + '&action=confirm\" style=\"display:inline-block;padding:15px 34px;background:#15803d;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;font-size:16px\">Yes, confirm my order</a></div>'\n  + '<div style=\"text-align:center;margin:0 0 24px\"><a href=\"' + link + '&action=cancel\" style=\"color:#b91c1c;font-size:13px;text-decoration:underline\">Changed your mind? Cancel this order</a></div>'\n  + '</div>'\n\n  + '<div style=\"background:#f9fafb;border-top:1px solid #eee;padding:18px 28px;font-size:12.5px;color:#666\">'\n  + 'No pressure at all. If the timing is not right, you can cancel above and order again whenever you like. If you did not place this order, just tap cancel or reply to this email.<br><br>Warmly,<br><b>The Zuri Gadgets Team</b>'\n  + '</div>'\n\n  + '</div></div>';\n})() }}",
         "options": {
           "appendAttribution": false
         }
@@ -838,31 +793,24 @@
       "position": [
         496,
         1280
-      ],
-      "webhookId": "c6d14565-a006-4961-8b94-f62fbb8217e4",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "D4tZiLYqoCky1yew",
-          "name": "Gmail account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
         "operation": "update",
         "base": {
           "__rl": true,
-          "value": "app4s3yAbXaABUfyj",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
           "cachedResultName": "COD Order System",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "table": {
           "__rl": true,
-          "value": "tblZEmt7IM3x5KQee",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "list",
           "cachedResultName": "Orders",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -1104,12 +1052,6 @@
         720,
         1280
       ],
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "ojNy6x8fXsb3RQ9x",
-          "name": "Airtable Personal Access Token account"
-        }
-      },
       "notes": "Ticks Reminder Sent so the customer is not reminded twice."
     },
     {
@@ -1117,17 +1059,17 @@
         "operation": "search",
         "base": {
           "__rl": true,
-          "value": "app4s3yAbXaABUfyj",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
           "cachedResultName": "COD Order System",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "table": {
           "__rl": true,
-          "value": "tblZEmt7IM3x5KQee",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "list",
           "cachedResultName": "Orders",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "filterByFormula": "AND({Status}='Confirmation Pending',DATETIME_DIFF(NOW(),CREATED_TIME(),'minutes')>=180)",
         "options": {}
@@ -1140,12 +1082,6 @@
         272,
         1472
       ],
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "ojNy6x8fXsb3RQ9x",
-          "name": "Airtable Personal Access Token account"
-        }
-      },
       "notes": "Pending orders older than 180 minutes. Change 180 to adjust."
     },
     {
@@ -1153,17 +1089,17 @@
         "operation": "update",
         "base": {
           "__rl": true,
-          "value": "app4s3yAbXaABUfyj",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
           "cachedResultName": "COD Order System",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "table": {
           "__rl": true,
-          "value": "tblZEmt7IM3x5KQee",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "list",
           "cachedResultName": "Orders",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -1405,17 +1341,11 @@
         496,
         1472
       ],
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "ojNy6x8fXsb3RQ9x",
-          "name": "Airtable Personal Access Token account"
-        }
-      },
       "notes": "Moves the unanswered order to Call Required."
     },
     {
       "parameters": {
-        "sendTo": "reedahadedayo@gmail.com",
+        "sendTo": "seller@example.com",
         "subject": "={{ 'No reply yet: please call about order ' + (($('Find Due Escalations').item.json.fields || $('Find Due Escalations').item.json)['Order ID'] || '') }}",
         "message": "={{ (() => {\n  const src = $('Find Due Escalations').item.json;\n  const f = Object.assign({}, src, src.fields || {});\n  const v = (k) => (f[k] === undefined || f[k] === null || f[k] === '') ? '-' : f[k];\n  const total = f['Order Total'] ? '₦' + Number(f['Order Total']).toLocaleString('en-US') : '-';\n  const tel = 'tel:' + String(f['Customer Phone'] || '').replace(/[^0-9+]/g, '');\n  return '<div style=\"font-family:Arial,sans-serif;max-width:560px;margin:auto;line-height:1.5;color:#222\">'\n  + '<div style=\"background:#1d4ed8;color:#fff;padding:18px 24px;border-radius:8px 8px 0 0\"><h2 style=\"margin:0\">Customer has not replied: please call</h2></div>'\n  + '<div style=\"border:1px solid #e5e5e5;border-top:0;padding:24px;border-radius:0 0 8px 8px\">'\n  + '<p style=\"margin-top:0\">We emailed this customer a confirmation link and a reminder, but they have not responded. The order is now marked <b>Call Required</b> in Airtable. Please phone them before dispatching.</p>'\n  + '<table style=\"width:100%;border-collapse:collapse;margin-bottom:18px\">'\n  + '<tr><td style=\"padding:7px 0;color:#666\">Order number</td><td style=\"padding:7px 0;text-align:right\"><b>' + v('Order ID') + '</b></td></tr>'\n  + '<tr><td style=\"padding:7px 0;color:#666\">Item</td><td style=\"padding:7px 0;text-align:right\">' + v('Product') + ' x ' + v('Quantity') + '</td></tr>'\n  + '<tr><td style=\"padding:7px 0;color:#666\">Total on delivery</td><td style=\"padding:7px 0;text-align:right\"><b>' + total + '</b></td></tr>'\n  + '</table>'\n  + '<div style=\"background:#f6f6f6;padding:14px 16px;border-radius:6px;margin-bottom:20px\"><b>Customer</b><br>' + v('Customer Name') + '<br>' + v('Customer Phone') + '<br>' + v('Customer Email') + '<br><br><b>Address</b><br>' + v('Delivery Address') + ', ' + v('City') + '</div>'\n  + '<p><a href=\"' + tel + '\" style=\"display:inline-block;padding:13px 26px;background:#15803d;color:#fff;text-decoration:none;border-radius:6px;font-weight:bold\">Call ' + v('Customer Name') + '</a></p>'\n  + '<p style=\"color:#666;font-size:13px\">If they confirm on the phone, change the Status in Airtable to Confirmed. If they cannot be reached or decline, set it to Cancelled.</p>'\n  + '</div></div>';\n})() }}",
         "options": {
@@ -1429,14 +1359,7 @@
       "position": [
         720,
         1472
-      ],
-      "webhookId": "d5433f01-60db-409e-a905-55a32e7c42a7",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "D4tZiLYqoCky1yew",
-          "name": "Gmail account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -1452,7 +1375,6 @@
         48,
         592
       ],
-      "webhookId": "b1000000-0000-4000-8000-000000000001",
       "notes": "Receives the Tally form webhook (or plain JSON for testing) and replies 200 immediately."
     },
     {
@@ -1523,24 +1445,23 @@
         48,
         1056
       ],
-      "webhookId": "b1000000-0000-4000-8000-000000000002",
       "notes": "Customer clicks Confirm or Cancel. Query: id, token, action."
     },
     {
       "parameters": {
         "base": {
           "__rl": true,
-          "value": "app4s3yAbXaABUfyj",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
           "cachedResultName": "COD Order System",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "table": {
           "__rl": true,
-          "value": "tblZEmt7IM3x5KQee",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "list",
           "cachedResultName": "Orders",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "operation": "search",
         "filterByFormula": "={{ \"{Order ID}='\" + $json.orderId + \"'\" }}",
@@ -1554,12 +1475,6 @@
         720,
         300
       ],
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "ojNy6x8fXsb3RQ9x",
-          "name": "Airtable Personal Access Token account"
-        }
-      },
       "notes": "Looks for an existing record with the same Order ID so retries and double submissions do not create duplicates.",
       "alwaysOutputData": true
     },
@@ -1613,7 +1528,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// ---- Build Form Page (n8n Code node) ----\nconst d = $input.first().json;\nconst MIN_LEAD_DAYS = 1, MAX_AHEAD_DAYS = 14;   // keep in sync with Validate Availability\nconst esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst tz = 'Africa/Lagos';\nconst today = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());\nconst addDays = (s, n) => { const x = new Date(s + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };\nconst minDate = addDays(today, MIN_LEAD_DAYS), maxDate = addDays(today, MAX_AHEAD_DAYS);\nconst prev = /^\\d{4}-\\d{2}-\\d{2}$/.test(d.prevDate || '') ? d.prevDate : '';\nconst err = d.error ? '<div style=\"background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:14px\">' + esc(d.error) + '</div>' : '';\nconst html = '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Zuri Gadgets</title></head>'\n+ '<body style=\"margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f1ea\"><div style=\"background:#14532d;padding:20px 24px;text-align:center\"><b style=\"color:#fff;font-size:22px;letter-spacing:1px\">Zuri Gadgets</b></div>'\n+ '<div style=\"max-width:480px;margin:40px auto;padding:32px 28px;background:#fff;border-radius:14px\">'\n+ '<h2 style=\"margin:0 0 8px;color:#14532d\">When should we deliver, ' + esc(d.first) + '?</h2>'\n+ '<p style=\"margin:0 0 20px;color:#444;line-height:1.6\">Pick the day you would like to receive your <b>' + esc(d.product) + '</b> (order ' + esc(d.orderId) + '). We will confirm the final date with you.</p>' + err\n+ '<form method=\"POST\" action=\"https://sidehustle1011.app.n8n.cloud/webhook/cod-availability\">'\n+ '<input type=\"hidden\" name=\"id\" value=\"' + esc(d.recordId) + '\"><input type=\"hidden\" name=\"token\" value=\"' + esc(d.token) + '\">'\n+ '<label style=\"display:block;font-weight:bold;margin-bottom:6px;color:#2b2b2b\">Preferred delivery date</label>'\n+ '<input type=\"date\" name=\"deliveryDate\" required min=\"' + minDate + '\" max=\"' + maxDate + '\" value=\"' + prev + '\" style=\"width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:18px\">'\n+ '<label style=\"display:flex;gap:10px;align-items:flex-start;margin-bottom:22px;color:#2b2b2b;line-height:1.5\"><input type=\"checkbox\" name=\"available\" value=\"yes\" required style=\"margin-top:4px;width:18px;height:18px\"><span>I will be available to receive my order on this date and can pay the full amount in cash on delivery.</span></label>'\n+ '<button type=\"submit\" style=\"width:100%;padding:14px;background:#15803d;color:#fff;border:0;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer\">Confirm my order</button>'\n+ '</form></div></body></html>';\nreturn [{ json: { html } }];\n"
+        "jsCode": "// ---- Build Form Page (n8n Code node) ----\nconst d = $input.first().json;\nconst MIN_LEAD_DAYS = 1, MAX_AHEAD_DAYS = 14;   // keep in sync with Validate Availability\nconst esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');\nconst tz = 'Africa/Lagos';\nconst today = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());\nconst addDays = (s, n) => { const x = new Date(s + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };\nconst minDate = addDays(today, MIN_LEAD_DAYS), maxDate = addDays(today, MAX_AHEAD_DAYS);\nconst prev = /^\\d{4}-\\d{2}-\\d{2}$/.test(d.prevDate || '') ? d.prevDate : '';\nconst err = d.error ? '<div style=\"background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:14px\">' + esc(d.error) + '</div>' : '';\nconst html = '<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Zuri Gadgets</title></head>'\n+ '<body style=\"margin:0;font-family:Arial,Helvetica,sans-serif;background:#f4f1ea\"><div style=\"background:#14532d;padding:20px 24px;text-align:center\"><b style=\"color:#fff;font-size:22px;letter-spacing:1px\">Zuri Gadgets</b></div>'\n+ '<div style=\"max-width:480px;margin:40px auto;padding:32px 28px;background:#fff;border-radius:14px\">'\n+ '<h2 style=\"margin:0 0 8px;color:#14532d\">When should we deliver, ' + esc(d.first) + '?</h2>'\n+ '<p style=\"margin:0 0 20px;color:#444;line-height:1.6\">Pick the day you would like to receive your <b>' + esc(d.product) + '</b> (order ' + esc(d.orderId) + '). We will confirm the final date with you.</p>' + err\n+ '<form method=\"POST\" action=\"https://YOUR_N8N_HOST/webhook/cod-availability\">'\n+ '<input type=\"hidden\" name=\"id\" value=\"' + esc(d.recordId) + '\"><input type=\"hidden\" name=\"token\" value=\"' + esc(d.token) + '\">'\n+ '<label style=\"display:block;font-weight:bold;margin-bottom:6px;color:#2b2b2b\">Preferred delivery date</label>'\n+ '<input type=\"date\" name=\"deliveryDate\" required min=\"' + minDate + '\" max=\"' + maxDate + '\" value=\"' + prev + '\" style=\"width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid #d1d5db;border-radius:8px;margin-bottom:18px\">'\n+ '<label style=\"display:flex;gap:10px;align-items:flex-start;margin-bottom:22px;color:#2b2b2b;line-height:1.5\"><input type=\"checkbox\" name=\"available\" value=\"yes\" required style=\"margin-top:4px;width:18px;height:18px\"><span>I will be available to receive my order on this date and can pay the full amount in cash on delivery.</span></label>'\n+ '<button type=\"submit\" style=\"width:100%;padding:14px;background:#15803d;color:#fff;border:0;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer\">Confirm my order</button>'\n+ '</form></div></body></html>';\nreturn [{ json: { html } }];\n"
       },
       "id": "afb7398f-c3c8-4041-8117-b4e217ed4538",
       "name": "Build Form Page",
@@ -1665,24 +1580,23 @@
         48,
         1700
       ],
-      "webhookId": "3d1502de-a55f-4b9a-8f92-f3bd49a34290",
       "notes": "Receives the availability form POST: id, token, deliveryDate, available."
     },
     {
       "parameters": {
         "base": {
           "__rl": true,
-          "value": "app4s3yAbXaABUfyj",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
           "cachedResultName": "COD Order System",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "table": {
           "__rl": true,
-          "value": "tblZEmt7IM3x5KQee",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "list",
           "cachedResultName": "Orders",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "id": "={{ $json.body.id }}",
         "options": {}
@@ -1695,12 +1609,6 @@
         272,
         1700
       ],
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "ojNy6x8fXsb3RQ9x",
-          "name": "Airtable Personal Access Token account"
-        }
-      },
       "notes": "Fetches the order by record ID from the form. A bad or missing ID goes to the error page.",
       "onError": "continueErrorOutput"
     },
@@ -1812,17 +1720,17 @@
       "parameters": {
         "base": {
           "__rl": true,
-          "value": "app4s3yAbXaABUfyj",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
           "cachedResultName": "COD Order System",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "table": {
           "__rl": true,
-          "value": "tblZEmt7IM3x5KQee",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "list",
           "cachedResultName": "Orders",
-          "cachedResultUrl": "https://airtable.com/app4s3yAbXaABUfyj/tblZEmt7IM3x5KQee"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "operation": "update",
         "columns": {
@@ -1908,12 +1816,6 @@
         944,
         1600
       ],
-      "credentials": {
-        "airtableTokenApi": {
-          "id": "ojNy6x8fXsb3RQ9x",
-          "name": "Airtable Personal Access Token account"
-        }
-      },
       "notes": "Confirms the order and records the customer's REQUESTED delivery date. Never writes Scheduled Delivery Date (business-only)."
     }
   ],
@@ -2255,8 +2157,7 @@
   },
   "versionId": "680b5e4a-0663-4b91-9bdb-8bb8e961c201",
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "ad75c3103cb09de789ce1bfab34ce8fe4dba168dcb48419cb0d481cd765a80e2"
+    "templateCredsSetupCompleted": true
   },
   "nodeGroups": [],
   "id": "8gDJluk6QWfp3X6A",
