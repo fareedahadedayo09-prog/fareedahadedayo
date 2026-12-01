@@ -37,7 +37,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms))
     const mp = await m.newPage()
     await mp.goto('http://127.0.0.1:4183/', { waitUntil: 'networkidle' }); await wait(800)
     R.mobile = await mp.evaluate(() => ({ scrollW: document.documentElement.scrollWidth, winW: window.innerWidth }))
-    R.errs = errs
+    R.errs = errs.slice(0,3); R.errCount = errs.length
+    R.iconSrcs = await page.$$eval('img', els => [...new Set(els.map(e => e.src))]).catch(() => [])
     fs.writeFileSync(`${OUT}/r.json`, JSON.stringify(R, null, 2))
     await b.close(); server.kill('SIGTERM'); process.exit(0)
   } catch (e) { fs.writeFileSync(`${OUT}/err.txt`, String(e.stack||e)); server.kill('SIGTERM'); process.exit(1) }
