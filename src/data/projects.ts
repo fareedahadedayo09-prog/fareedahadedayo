@@ -15,7 +15,7 @@
  *  Media policy: at most one strong visual (diagram/screenshot) per case
  *  study. No long screenshot galleries.
  *
- *  Four projects exactly as specified, no invented completed builds.
+ *  Project case studies with explicit implementation status; no invented completed builds.
  * ──────────────────────────────────────────────────────────────────────────
  */
 
