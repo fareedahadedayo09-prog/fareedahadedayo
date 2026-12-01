@@ -88,8 +88,7 @@ export const GLOWLAB_OVERVIEW = {
   summary:
     'GlowLab is a fictional skincare store that I am building to explore one question: how does an online shop connect what a customer does at checkout with the follow-up that happens afterwards?',
   body: [
-    'The demo storefront is a normal-feeling shop: a product catalogue, a cart, a demonstration checkout and an AI skincare assistant called Lumi. Behind the checkout, a separate automation prototype picks up the order event and works through consent, tracking and reminder steps.',
-    'The point is not to sell skincare. GlowLab exists so I can design, break and rebuild the join between the storefront and the automation, and show the working parts in public as they come together.',
+    'The storefront is a normal-feeling shop: catalogue, cart, demonstration checkout and an AI assistant called Lumi. Behind the checkout, an automation prototype picks up the order event and works through consent, tracking and reminder steps.',
   ],
   isNot: [
     'Not a live commercial retailer — products, prices and checkout are a demonstration only.',

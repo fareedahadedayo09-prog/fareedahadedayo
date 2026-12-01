@@ -184,9 +184,6 @@ export function GlowLabCaseStudy() {
               <h2 style={{ fontSize: 'clamp(1.4rem, 1.05rem + 1.5vw, 2rem)' }}>Follow-up that depends on memory</h2>
             </div>
             <p style={{ fontSize: '1.04rem' }}>{GLOWLAB_PROBLEM.summary}</p>
-            <p className="muted" style={{ fontSize: '0.96rem', lineHeight: 1.75 }}>
-              <strong style={{ color: 'var(--text)' }}>Why it matters.</strong> {GLOWLAB_PROBLEM.whyItMatters}
-            </p>
             <ul className="bullets" style={{ marginTop: '1rem' }}>
               {GLOWLAB_PROBLEM.bullets.map((item) => (
                 <li key={item}>{item}</li>
