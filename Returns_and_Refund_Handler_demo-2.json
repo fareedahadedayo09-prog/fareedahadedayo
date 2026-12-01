@@ -14,11 +14,11 @@
         "baseId": {
           "__rl": true,
           "mode": "id",
-          "value": "appoP6CpQaCkx1qJQ"
+          "value": "YOUR_AIRTABLE_BASE_ID"
         },
         "tableId": {
           "__rl": true,
-          "value": "tble6lxA0Qv9SuHoD",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "id"
         },
         "triggerField": "createdTime",
@@ -31,13 +31,7 @@
       "position": [
         0,
         80
-      ],
-      "credentials": {
-        "airtableOAuth2Api": {
-          "id": "3s2PNNvtw8ZeY6px",
-          "name": "Airtable account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -98,7 +92,7 @@
         "operation": "search",
         "base": {
           "__rl": true,
-          "value": "appoP6CpQaCkx1qJQ",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "id"
         },
         "table": {
@@ -119,13 +113,7 @@
         448,
         80
       ],
-      "alwaysOutputData": true,
-      "credentials": {
-        "airtableOAuth2Api": {
-          "id": "3s2PNNvtw8ZeY6px",
-          "name": "Airtable account"
-        }
-      }
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -170,14 +158,7 @@
       "position": [
         832,
         320
-      ],
-      "credentials": {
-        "googlePalmApi": {
-          "id": null,
-          "name": "",
-          "__aiGatewayManaged": true
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -212,17 +193,17 @@
         "operation": "update",
         "base": {
           "__rl": true,
-          "value": "appoP6CpQaCkx1qJQ",
+          "value": "YOUR_AIRTABLE_BASE_ID",
           "mode": "list",
           "cachedResultName": "Returns Desk Demo",
-          "cachedResultUrl": "https://airtable.com/appoP6CpQaCkx1qJQ"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "table": {
           "__rl": true,
-          "value": "tble6lxA0Qv9SuHoD",
+          "value": "YOUR_AIRTABLE_TABLE_ID",
           "mode": "list",
           "cachedResultName": "Returns",
-          "cachedResultUrl": "https://airtable.com/appoP6CpQaCkx1qJQ/tble6lxA0Qv9SuHoD"
+          "cachedResultUrl": "https://airtable.com/YOUR_AIRTABLE_BASE_ID"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -456,13 +437,7 @@
       "position": [
         1392,
         80
-      ],
-      "credentials": {
-        "airtableOAuth2Api": {
-          "id": "3s2PNNvtw8ZeY6px",
-          "name": "Airtable account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -481,14 +456,7 @@
       "position": [
         1600,
         80
-      ],
-      "webhookId": "acf80c32-9bff-4119-a8bd-adf60bbb8ce8",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "D4tZiLYqoCky1yew",
-          "name": "Gmail account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
@@ -540,14 +508,7 @@
       "position": [
         2048,
         0
-      ],
-      "webhookId": "6d9f1439-dd8f-45ae-9fad-6ce078f7900d",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "D4tZiLYqoCky1yew",
-          "name": "Gmail account"
-        }
-      }
+      ]
     },
     {
       "parameters": {},
@@ -577,14 +538,7 @@
       "position": [
         240,
         544
-      ],
-      "webhookId": "07da0c9b-6a3b-4327-b012-f1fc40a7a8fc",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "D4tZiLYqoCky1yew",
-          "name": "Gmail account"
-        }
-      }
+      ]
     },
     {
       "parameters": {
