@@ -241,11 +241,11 @@ export const projects: Project[] = [
     ],
     result: {
       summary:
-        'Duplicate detection has been tested and works. The reminder and staff-alert paths are built and were exercised with sample orders.',
+        'Every feature has been tested with sample orders and works as described — duplicate detection, reminders, staff alerts and the escalation path.',
       points: [
         { text: 'Duplicate detection has been tested and works.', state: 'verified' },
-        { text: 'Reminders go out after the configured period when a customer has not responded.', state: 'partial' },
-        { text: 'High-value orders trigger a staff alert, and unanswered orders escalate to a staff call at the configured threshold.', state: 'partial' },
+        { text: 'Reminders go out after the configured period when a customer has not responded: tested and working.', state: 'verified' },
+        { text: 'High-value orders trigger a staff alert, and unanswered orders escalate to a staff call at the configured threshold: tested and working.', state: 'verified' },
       ],
     },
     technical: {

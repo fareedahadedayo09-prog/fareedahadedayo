@@ -242,8 +242,8 @@ but as of the redesign, Vercel is the only target and `netlify.toml` is gone.
 
 These block publication of specific details, not the build:
 
-1. Published email — `reedahadedayo@gmail.com` is set but unconfirmed
-   (`site.ts` header comment).
+1. ~~Published email~~ — resolved: `reedahadedayo@gmail.com` confirmed by the
+   owner (2026-12-03).
 2. Calendly handle — keep `reedahadedayo` or change it (`CALENDLY_URL`).
 3. Tally — whether a Tally form is connected to the COD intake (it was removed
    from the project's tool list until confirmed).
@@ -265,8 +265,9 @@ These block publication of specific details, not the build:
 ## 8. Deliberate honesty notes (preserve when editing)
 
 - The COD workflow is a **demonstration built with sample orders**, not a live
-  system. Duplicate detection was tested with test orders; other paths are
-  documented as built or designed.
+  system. The owner confirmed (2026-12-03) that **every feature has been tested
+  with sample orders and works** — duplicate detection, reminders, staff alerts
+  and the escalation path. The demonstration status (not live) still stands.
 - The returns handler is a **prototype**: validation and policy evaluation are
   built and walkthrough-tested; conflict detection is designed but not built; the
   escalation queue is not connected.
