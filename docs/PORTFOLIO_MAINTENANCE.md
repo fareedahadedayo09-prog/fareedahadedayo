@@ -224,7 +224,7 @@ but as of the redesign, Vercel is the only target and `netlify.toml` is gone.
 - [ ] Layout checked at 375px and 1280px.
 - [ ] No status badges, verification chips, "Coming soon" controls, logo walls,
       gradients, glow effects or decorative animation anywhere.
-- [ ] Repo-wide search for `reedahadedayo-ux` returns zero results.
+- [ ] Repo-wide search for the reserved alternate handle (Stage 5 check) returns zero results.
 - [ ] No fabricated metrics, clients, testimonials or production-deployment claims.
 - [ ] Every open item is still marked `[CONFIRM]` in code (grep for it).
 
