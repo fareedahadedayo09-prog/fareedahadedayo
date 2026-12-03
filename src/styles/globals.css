@@ -4508,7 +4508,8 @@ a.contact-row:hover .contact-row__value {
   border-bottom: 1px solid var(--border);
   background: var(--surface-2);
   line-height: 0;
-  cursor: zoom-in;
+  cursor: pointer;
+  text-decoration: none;
   overflow: hidden;
 }
 

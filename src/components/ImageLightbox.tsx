@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { CloseIcon } from './Icons'
 
 const MIN_SCALE = 1
@@ -217,7 +218,10 @@ export function ImageLightbox({ open, onClose, src, alt, label }: Props) {
 
   const cursor = view.scale > 1 ? (dragging ? 'grabbing' : 'grab') : 'zoom-in'
 
-  return (
+  /* Rendered through a portal on <body>: an ancestor with a transform
+     (for example a card hover lift) would otherwise turn the fixed
+     overlay into an element trapped inside that ancestor. */
+  return createPortal(
     <div
       className="lightbox"
       onMouseDown={(e) => {
@@ -291,6 +295,7 @@ export function ImageLightbox({ open, onClose, src, alt, label }: Props) {
           Scroll or pinch to zoom · drag to pan · click to zoom in and out · Esc to close
         </p>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
