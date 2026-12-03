@@ -38,15 +38,18 @@ update `tests/` in the same commit.
 
 | Route | Page |
 | --- | --- |
-| `/` | Home: hero → problems I solve → selected projects → capabilities → how I work → about → contact (Calendly embed) |
+| `/` | Home: hero → problems I solve → selected projects → capabilities → how I approach automation → about → contact (Calendly embed) |
 | `/projects` | Projects index with search, category and tool filters |
 | `/projects/glowlab-lifecycle` | GlowLab case study (dedicated component; see 4.6) |
 | `/projects/:slug` | Case study for the other four projects (two layers: business, then technical with a jump bar) |
-| `/tools` | Tool stack, grouped by category (static reference) |
+| `/tools` | Two lists: tools used in documented projects (logos) and other familiar tools (text) |
 | `/simulators` | The four interactive simulators, each with its disclaimer |
 | `/calculator` | ROI calculator (moved off the home page in the redesign) |
-| `/principles` | Documentation rules + data-handling principles (moved off the home page) |
 | `*` | 404 page |
+
+The `/principles` page was removed in the December 2026 copy pass; its useful
+ideas live in the homepage "How I approach automation" section (`approach` in
+`src/data/content.ts`). Do not re-add a principles route without a new brief.
 
 Project slugs: `order-confirmation-risk-check`, `returns-refunds-handler`,
 `lead-qualification`, `skincare-retailer-lead-generation`, `glowlab-lifecycle`.
@@ -77,7 +80,7 @@ a route in `src/App.tsx`.
    │  ├─ tools.ts          Tool stack groups + display names
    │  ├─ services.ts       Capabilities ("What I build"), each linked to a project
    │  ├─ problems.ts       The five problem categories on the home page
-   │  ├─ content.ts        Methodology (5 steps), about, documentation + privacy rules
+   │  ├─ content.ts        Approach (3 principles), about
    │  ├─ simulators.ts     The four simulators, scenarios and disclaimers
    │  ├─ calculator.ts     ROI calculator fields, formulas and disclaimer
    │  └─ glowlab.ts        GlowLab-specific data (stack, tests, progress, demo URL)
@@ -162,14 +165,18 @@ scenario labels — run `npm test` after editing.
 
 ### 4.5 Tool stack
 
-`src/data/tools.ts`: an array of `{ title, tools[] }` groups rendered by
-`/tools`. Custom marks (REST APIs, webhooks, pgvector, Airtable Interfaces) live in
-`src/components/ToolCustomMarks.tsx`; everything else uses simple-icons slugs via
-`ToolLogo`. `TOOL_DISPLAY_NAMES` maps tool ids to the names shown on project cards.
+`src/data/tools.ts` keeps two lists, per the December 2026 copy brief:
+`projectToolStack` (`{ title, tools[] }` groups for tools used in the documented
+projects) and `familiarToolNames` (other tools, rendered as plain text, never as
+project experience). Custom marks (REST APIs, webhooks, pgvector, Airtable
+Interfaces, Serper) live in `src/components/ToolCustomMarks.tsx`; everything else
+uses simple-icons slugs via `ToolLogo`. `TOOL_DISPLAY_NAMES` maps tool ids to the
+names shown on project cards and the `/projects` filter chips.
 
-Only list tools with evidence of real use in a project on this repo, or confirm
-with the owner first. OpenAI, Anthropic and Botpress were removed in the redesign
-for lack of evidence — see the `[CONFIRM]` comments in the file.
+Only move a tool into `projectToolStack` with evidence of real use in a project
+on this repo, or confirmation from the owner. OpenAI, Anthropic and Botpress were
+removed in the redesign for lack of evidence; Zapier, Shopify, Klaviyo, ManyChat
+and the rest were moved to the familiar list — see the comments in the file.
 
 ### 4.6 GlowLab
 
@@ -190,9 +197,10 @@ estimates are not guaranteed savings and not measured results.
 
 `src/pages/Home.tsx`, in order: hero → problems (`src/data/problems.ts`) →
 featured projects (`FEATURED_SLUGS` in the page file) → capabilities
-(`src/data/services.ts`, each with an optional `projectRef` link) → how I work
-(`methodology` in `src/data/content.ts`) → about (`about` in the same file) →
-contact (Calendly embed + contact rows).
+(`src/data/services.ts`, each with an optional `projectRef` link, plus a link
+to the calculator) → how I approach automation (`approach` in
+`src/data/content.ts`) → about (`about` in the same file) → contact (Calendly
+embed + contact rows).
 
 ---
 

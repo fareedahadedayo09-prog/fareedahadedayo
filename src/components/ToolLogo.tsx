@@ -4,6 +4,7 @@ import {
   AirtableInterfacesMark,
   PgvectorMark,
   RestApiMark,
+  SearchMark,
   WebhooksMark,
 } from './ToolCustomMarks'
 
@@ -41,7 +42,9 @@ export function ToolLogo({
           ? WebhooksMark
           : logo.id === 'pgvector'
             ? PgvectorMark
-            : AirtableInterfacesMark
+            : logo.id === 'serper'
+              ? SearchMark
+              : AirtableInterfacesMark
     const inner = Math.round(size * 0.6)
     return (
       <span className="toollogo__mark toollogo__mark--custom" style={tileStyle} aria-hidden="true">

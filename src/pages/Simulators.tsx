@@ -15,10 +15,10 @@ export function Simulators() {
             </Link>
             <span className="eyebrow">Interactive demonstrations</span>
             <h1 className="cs-hero__title">Walk through the decision logic yourself</h1>
-            <p className="lede" style={{ marginTop: '0.4rem' }}>
-              Explore example paths described in each case study. These are illustrative walkthroughs, not
-              live workflows or a complete recreation of their rules. No messages are sent, records changed
-              or real decisions made; planned and prototype paths are labelled.
+            <p className="lede" style={{ marginTop: '0.4rem', maxWidth: '72ch' }}>
+              Each simulator walks through example paths from its case study. These walkthroughs are
+              illustrative, not live workflows. No messages are sent, records changed or real decisions
+              made; planned and prototype paths are labelled.
             </p>
           </div>
         </div>

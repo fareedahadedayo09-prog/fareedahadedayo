@@ -98,11 +98,19 @@ export function simulateReturns(input: Record<string, unknown>): SimulationResul
  * the supplied evidence, not a fabricated keyword classifier or AI model. */
 export const LEAD_SCENARIOS: Scenario[] = [
   { id: 'lead-intake', title: 'Website enquiry', description: 'A lead submits the web enquiry form.', input: { example: 'Website enquiry', intake: 'Web form into Airtable', enquiry: 'Solar installation enquiry' } },
+  { id: 'lead-categories', title: 'Category criteria', description: 'How Hot, Warm, Cold and Not a fit are decided.', input: { example: 'Categories', note: 'Written criteria from the workflow export' } },
   { id: 'lead-warm', title: 'Warm lead example', description: 'Show the warm-lead acknowledgement and staff alert from the case-study evidence.', input: { example: 'Warm lead', classification: 'Warm, selected example', follow_up: 'Staff monitor and follow up' } },
   { id: 'lead-clarification', title: 'Clarification requested', description: 'A response asks the lead to clarify information in the enquiry.', input: { example: 'Clarification', enquiry: 'Electricity cost needs clarification' } },
 ]
 export function simulateLead(input: Record<string, unknown>): SimulationResult {
   const checks = [check('intake', 'Enquiry received', 'The use case captures enquiries through a web form into a connected Airtable base.')]
+  if (input.example === 'Categories') {
+    checks.push(check('hot', 'Hot', 'An owner or decision-maker with a specific energy problem, a stated budget of at least $5,000 and a timeline of this month or 1–3 months.'))
+    checks.push(check('warm', 'Warm', 'A relevant enquiry with a specific problem, where a hot criterion is unmet or unclear — for example an undecided budget or a vague timeline.'))
+    checks.push(check('cold', 'Cold', 'A vague or exploratory enquiry with no clear problem stated. Missing information alone never makes a lead cold.'))
+    checks.push(check('notfit', 'Not a fit', 'Clearly a student project, a vendor, spam, out of area, or not interested — only when the enquiry states it, never inferred from missing fields.'))
+    return { checks, outcome: { tone: 'routed', label: 'Four categories, written rules', detail: 'The classification follows these written criteria. Missing information is treated as unknown, not as a negative.' } }
+  }
   if (input.example === 'Warm lead') {
     checks.push(check('qualification', 'Warm classification', 'Warm is selected for this example; scoring criteria are not calculated here.'))
     checks.push(check('response', 'Customer response', 'The supplied staff alert states that a personalised AI response was sent.'))
@@ -114,7 +122,7 @@ export function simulateLead(input: Record<string, unknown>): SimulationResult {
   }
   if (input.example === 'Website enquiry') {
     checks.push(check('record', 'Connected Airtable base', 'The described form captures enquiry information in Airtable.'))
-    checks.push(check('qualification', 'Qualification and routing', 'The n8n workflow supports qualification; the exact decision criteria are not specified in the case study.', 'warn'))
+    checks.push(check('qualification', 'Qualification and routing', 'The enquiry is classified as Hot, Warm, Cold or Not a fit using only the supplied information; the routing rules are written in the case study.'))
     return { checks, outcome: { tone: 'routed', label: 'Enquiry captured for qualification', detail: 'Staff can use the lead information for follow-up. No category or response is invented for this example.' } }
   }
   return { checks, outcome: { tone: 'flagged', label: 'Example not specified', detail: 'Choose one of the documented lead scenarios.' } }
@@ -164,7 +172,7 @@ export const SIMULATORS: Record<SimulatorId, SimulatorDef> = {
   cod: {
     id: 'cod', projectSlug: 'order-confirmation-risk-check', title: 'COD Order Confirmation & Risk Assessment',
     subtitle: 'Explore customer confirmation, reminders, duplicates and staff follow-up.', scenarios: COD_SCENARIOS, run: simulateCOD,
-    disclaimer: 'Example paths based on the case study. The real risk threshold and every exception are not reproduced. No orders, emails, calls or Airtable records are created or changed.',
+    disclaimer: 'Example paths from the case study. The configured risk threshold and the full exception list are not reproduced here. No orders, emails, calls or Airtable records are created or changed.',
   },
   returns: {
     id: 'returns', projectSlug: 'returns-refunds-handler', title: 'Returns & Refunds Policy Handler',
@@ -172,13 +180,13 @@ export const SIMULATORS: Record<SimulatorId, SimulatorDef> = {
     disclaimer: 'The applicable policy rules are not reproduced. Out-of-policy escalation is not end-to-end verified; conflict detection is designed but not built, and the human queue is not connected. No decisions or refunds are issued.',
   },
   lead: {
-    id: 'lead', projectSlug: 'lead-qualification', title: 'BrightSun Solar: Lead Qualification & Routing',
-    subtitle: 'Explore enquiry intake, a warm-lead example and a clarification response.', scenarios: LEAD_SCENARIOS, run: simulateLead,
-    disclaimer: 'The warm category is a selected example from the supplied evidence, not a prediction. Actual scoring rules and AI model details are not established here. No AI, emails or Airtable writes are performed.',
+    id: 'lead', projectSlug: 'lead-qualification', title: 'Solar Lead Qualification',
+    subtitle: 'Explore enquiry intake, the four categories, a warm-lead example and a clarification response.', scenarios: LEAD_SCENARIOS, run: simulateLead,
+    disclaimer: 'The categories and routing rules come from the case study. The warm example is a selected result from the supplied evidence, not a prediction. This walkthrough calls no model, sends no email and writes nothing to Airtable.',
   },
   glowlab: {
-    id: 'glowlab', projectSlug: 'glowlab-lifecycle', title: 'GlowLab E-commerce Lifecycle Prototype',
+    id: 'glowlab', projectSlug: 'glowlab-lifecycle', title: 'GlowLab Lifecycle Automation',
     subtitle: 'Explore simulated lifecycle events, suppression and review.', scenarios: GLOWLAB_SCENARIOS, run: simulateGlowLab,
-    disclaimer: 'GlowLab is an in-progress prototype with simulated events. Its messages are staged in Airtable, not sent. This separate demonstration does not connect to Shopify, send email or write records.',
+    disclaimer: 'GlowLab is an in-progress prototype with simulated events; its messages are staged in Airtable, not sent. This walkthrough does not connect to a store, send email or write records.',
   },
 }

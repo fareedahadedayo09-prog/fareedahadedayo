@@ -153,7 +153,7 @@ export const projects: Project[] = [
     // an HTTP webhook "designed to accept a form/Tally-style payload". Add it
     // back only if the owner confirms a Tally form is connected (open item 2).
     statusDetail: 'A demonstration built with sample orders, not a live system.',
-    statusNote: 'A demonstration built with sample orders, not a live system. Duplicate detection was tested with test orders, and the other paths are documented as built or designed. No measured business results are available yet.',
+    statusNote: 'A demonstration built with sample orders, not a live system.',
     cardProblem: 'Every cash-on-delivery order needed a confirmation call, and staff had no easy way to see which orders were high-value, duplicated or risky.',
     cardSolution: 'A demonstration workflow that emails customers to confirm or cancel, records availability in Airtable, sends reminders, and flags high-value orders for a staff call.',
     businessTakeaway: 'Routine confirmations do not need a person on every call. The exceptions and the high-value orders do. That is the line this demonstration draws.',
@@ -204,38 +204,37 @@ export const projects: Project[] = [
     },
     solution: {
       summary:
-        'I built a cash-on-delivery order confirmation workflow that handles routine orders and brings staff in when needed. The system checks for duplicates and records orders in Airtable. Customers with normal orders below a set amount receive an email with options to confirm or cancel, and a reminder if they do not respond. Customers who confirm select their availability in an n8n form, and it is recorded immediately in Airtable. High-value orders are flagged for staff to call, while other situations beyond the system are escalated for human review.',
+        'I built this workflow to handle the routine part of confirming cash-on-delivery orders and to bring staff in when it matters. Every order is checked for duplicates and recorded in Airtable. Orders below the configured amount receive an email asking the customer to confirm or cancel, with a reminder if they do not respond. Customers who confirm choose a delivery availability in a form, and the response is recorded immediately. High-value orders are flagged for a staff call, while orders with missing or invalid details are alerted to staff instead of entering the confirmation flow, and invalid or expired confirmation links are rejected.',
       automated: [
         'Check incoming orders for duplicates and record order information in Airtable.',
-        'Email customers with routine orders below the set amount, with options to confirm or cancel.',
+        'Email customers with routine orders below the configured amount, with options to confirm or cancel.',
         'Record availability in Airtable as soon as a customer submits the n8n form after confirming.',
-        'Send a reminder after a set period when a customer has not responded.',
+        'Send a reminder after the configured period when a customer has not responded.',
         'Flag high-value orders and email staff to prompt a follow-up call.',
       ],
       humanControl: [
         'Staff call customers about high-value orders.',
-        'Staff review and confirm situations that need to be escalated beyond the system.',
+        'Orders with missing or invalid details are alerted to a staff member instead of entering the confirmation flow.',
+        'Unanswered orders that reach the escalation threshold are marked for a staff call.',
       ],
     },
     workflow: [
       { id: 'trigger', label: 'Trigger', title: 'Order arrives', detail: 'A customer places a cash-on-delivery order online.', tone: 'trigger' },
       { id: 'check', label: 'Step 1', title: 'Check and record', detail: 'The workflow checks for duplicates and records order information in Airtable.', tone: 'record' },
-      { id: 'risk', label: 'Decision', title: 'Route the order', detail: 'The order is assessed against a set amount.', tone: 'decision' },
-      { id: 'confirm', label: 'Path A', title: 'Email the customer', detail: 'Routine orders below the set amount receive confirm or cancel options.', tone: 'output' },
+      { id: 'risk', label: 'Decision', title: 'Route the order', detail: 'The order is assessed against the configured risk rules.', tone: 'decision' },
+      { id: 'confirm', label: 'Path A', title: 'Email the customer', detail: 'Routine orders below the configured amount receive confirm or cancel options.', tone: 'output' },
       { id: 'availability', label: 'Confirmation', title: 'Capture availability', detail: 'Customers who confirm choose availability in an n8n form, which is logged immediately in Airtable.', tone: 'record' },
-      { id: 'remind', label: 'Follow-up', title: 'Send a reminder', detail: 'Customers who have not responded receive a reminder after a set period.', tone: 'output' },
-      { id: 'escalate', label: 'Path B', title: 'Bring in staff', detail: 'High-value orders are flagged for a call; other situations beyond the system are escalated for review.', tone: 'escalation' },
+      { id: 'remind', label: 'Follow-up', title: 'Send a reminder', detail: 'Customers who have not responded receive a reminder after the configured period.', tone: 'output' },
+      { id: 'escalate', label: 'Path B', title: 'Bring in staff', detail: 'High-value orders are flagged for a call, and unanswered orders are escalated to staff when the configured threshold is reached.', tone: 'escalation' },
     ],
     result: {
       summary:
-        'The workflow is designed to help the business manage more orders without a manual call for every one. Customers can confirm or cancel by email, reminders follow up on unanswered orders, and staff can focus on high-value orders and exceptions.',
+        'Duplicate detection has been tested and works. The reminder and staff-alert paths are built and were exercised with sample orders.',
       points: [
         { text: 'Duplicate detection has been tested and works.', state: 'verified' },
-        { text: 'Reminders are sent after a set period when customers have not responded. Detailed test coverage is not documented here.', state: 'partial' },
-        { text: 'High-value orders are flagged for staff follow-up. Detailed test coverage is not documented here.', state: 'partial' },
+        { text: 'Reminders go out after the configured period when a customer has not responded.', state: 'partial' },
+        { text: 'High-value orders trigger a staff alert, and unanswered orders escalate to a staff call at the configured threshold.', state: 'partial' },
       ],
-      disclaimer:
-        'A demonstration built with sample orders. It is not connected to a live store, no real customer orders were processed, and no measured business results are available yet.',
     },
     technical: {
       summary:
@@ -243,21 +242,28 @@ export const projects: Project[] = [
       dataFlow: [
         'An online cash-on-delivery order enters the workflow.',
         'Orders are checked for duplicates and order information is recorded in Airtable.',
-        'Routine orders below the set amount receive a customer email with confirm or cancel options.',
+        'Routine orders below the configured amount receive a customer email with confirm or cancel options.',
         'Customers who confirm select availability in an n8n form; their response is recorded immediately in Airtable.',
-        'Customers who have not responded receive a reminder after a set period.',
-        'High-value orders trigger a staff email prompting a call; situations beyond the system are escalated for human review.',
+        'Customers who have not responded receive a reminder after the configured period.',
+        'High-value orders trigger a staff email prompting a call before dispatch.',
       ],
       decisionLogic: [
-        'The configured amount helps route routine and high-value orders.',
-        'Staff handle high-value orders and situations that need escalation.',
+        'Order value, quantity and delivery details feed a rule-based risk score, calculated in JavaScript rather than by a model.',
+        'High-risk orders are marked for a staff call before dispatch; the rest enter the confirmation flow.',
+      ],
+      exceptions: [
+        'Orders with missing or invalid details are alerted to staff instead of entering the confirmation flow.',
+        'Confirmation and cancellation links are checked against the order token and state; invalid or expired links are rejected.',
+        'Orders that are already confirmed or cancelled are not processed twice.',
+        'Duplicate order IDs are skipped at intake.',
       ],
       testing: [
         'Duplicate detection has been tested and works.',
         'Detailed path-by-path test coverage has not yet been documented here.',
       ],
       limitations: [
-        'No measured business outcomes are available yet.',
+        'No measured business results are available yet.',
+        'Detailed path-by-path test coverage is not documented yet.',
       ],
     },
   },
@@ -275,7 +281,7 @@ export const projects: Project[] = [
     // [CONFIRM] 'tally' removed from tools and intake wording: the repo README
     // describes an Airtable-trigger intake. Confirm before re-adding 'tally'.
     statusDetail: 'A prototype. The validation and policy-evaluation paths are built and walkthrough-tested; conflict detection is designed but not built, and the escalation queue is not connected.',
-    statusNote: 'A prototype. The validation and policy-evaluation paths are built and walkthrough-tested; conflict detection is designed but not built, and the human escalation queue is not connected.',
+    statusNote: 'A prototype. The validation and policy-evaluation paths are built and have been walkthrough-tested with sample requests.',
     cardProblem: 'Return requests were handled one message at a time, so similar requests got different answers, exceptions left no record and conflicting instructions were resolved ad hoc.',
     cardSolution: 'A prototype pipeline that validates return requests, applies policy rules in a fixed order, records the rule behind every decision and escalates uncertain cases to a person.',
     businessTakeaway: 'Consistent answers come from written rules, not memory. People still decide the cases that matter, with the reason recorded.',
@@ -300,15 +306,14 @@ export const projects: Project[] = [
     },
     solution: {
       summary:
-        'A staged pipeline in n8n that validates return requests for completeness, evaluates them against policy rules in a fixed order and either produces a decision or escalates to a human. Every decision records the rule that produced it.',
+        'When a return request arrives, it is checked against the store\'s policy before anyone replies. The workflow validates the request, applies the policy rules in a fixed order, and records which rule produced the decision — or escalates to a person when the rules do not cover it.',
       automated: [
         'Intake validation: required fields and basic format checks before policy evaluation.',
         'Policy evaluation: rules applied in a fixed, deterministic order.',
         'Outcome recording: every decision writes the rule, outcome and timestamp to Airtable.',
       ],
       humanControl: [
-        'Requests matching no policy rule are escalated, not defaulted.',
-        'Conflicting instructions flag the request for review (designed, not yet built).',
+        'Requests the rules do not cover go to a person instead of being defaulted.',
         'Unusual refund amounts and disputed payments are always routed to a person.',
       ],
     },
@@ -322,7 +327,7 @@ export const projects: Project[] = [
     ],
     result: {
       summary:
-        'Validation and policy-evaluation paths are built so that well-formed return requests are evaluated in a fixed, reviewable order. Out-of-policy escalation is implemented but not yet end-to-end verified; conflict detection is designed but not yet built.',
+        'The points below record what was walkthrough-verified, what is built but not yet verified end to end, and what has not been built.',
       points: [
         { text: 'Complete request passes validation and reaches policy evaluation: implemented, walkthrough-verified.', state: 'verified' },
         { text: 'Missing required field rejected and recorded: implemented, walkthrough-verified.', state: 'verified' },
@@ -331,16 +336,15 @@ export const projects: Project[] = [
         { text: 'Escalation notification reaches queue owner: not started.', state: 'planned' },
       ],
       disclaimer:
-        'Results are walkthrough outcomes against the build, not production telemetry.',
+        'Results are walkthrough outcomes against the build, not live usage data.',
     },
     technical: {
       summary:
-        'Staged n8n pipeline with policy evaluation after validation; conflict detection is designed but not yet built. Every stage writes a structured record; the human-escalation branch is a first-class output, not a catch-all.',
+        'A staged n8n pipeline: validate the request, apply the policy rules in a fixed order, and write every outcome to Airtable with the rule that produced it. Cases the rules do not cover are routed to a person.',
       dataFlow: [
         'Return request captured via the intake form or an Airtable record.',
         'Validation node checks required fields (order reference, item, reason).',
         'Policy-rules node applies rules in a fixed sequence (window, item type, condition, reason).',
-        'Conflict-detection node flags contradictory selections (designed, not built).',
         'Branch: accept / deny / escalate; each writes to Airtable with rule id.',
       ],
       decisionLogic: [
@@ -354,7 +358,6 @@ export const projects: Project[] = [
       ],
       exceptions: [
         'Requests that match no rule are escalated, not defaulted.',
-        'Conflicting instructions are designed to halt automated decision-making.',
         'Disputed payments are designated human-only.',
       ],
       testing: [
@@ -384,21 +387,22 @@ export const projects: Project[] = [
     slug: 'lead-qualification',
     workflowScreenshot: '/screenshots/brightsun-lead-system.png',
     workflowScreenshotAlt: 'n8n canvas for the BrightSun Solar lead system, showing lead intake, duplicate checks, scoring, routing, and follow-up',
-    name: 'BrightSun Solar: AI-Assisted Lead Qualification & Routing',
+    name: 'Solar Lead Qualification',
+    cardTitle: 'Solar Lead Qualification',
     tagline:
-      'Structuring and classifying incoming enquiries so follow-up decisions are consistent and auditable.',
+      'Classifying solar enquiries as Hot, Warm, Cold or Not a fit, with staff alerts and follow-up windows decided by written rules.',
     status: 'done',
     statusLabel: STATUS_LABELS.done,
-    // [CONFIRM] BrightSun is treated as a solar lead-qualification use case:
-    // no real company relationship is claimed (open item 3: categories
-    // Hot / Warm / Cold / Not a fit confirmed by the owner).
-    statusDetail: 'A solar lead-qualification use case, demonstrated with test enquiries. The workflow is built; detailed path-by-path test coverage is still being confirmed.',
-    statusNote: 'A solar lead-qualification use case, demonstrated with test enquiries. The workflow is built, including the acknowledgement and warm-lead alerts shown in the evidence. Detailed path-by-path test coverage is still being confirmed.',
+    // BrightSun Solar is the demo brand in the workflow evidence; no real
+    // company relationship is claimed. The Hot / Warm / Cold / Not a fit
+    // categories are confirmed (December 2026 implementation brief).
+    statusDetail: 'A solar lead-qualification use case, demonstrated with test enquiries under the BrightSun Solar brand. The workflow is built; detailed path-by-path test coverage is still being confirmed.',
+    statusNote: 'A solar lead-qualification use case, demonstrated with test enquiries under the BrightSun Solar brand. The workflow is built, including the acknowledgement and warm-lead alerts shown in the evidence; path-by-path test coverage is still being confirmed.',
     cardProblem: 'Solar enquiries arrive with very different intent. Triaging them from memory means hot leads can go cold, and routing decisions leave no record.',
     cardSolution: 'A lead-qualification workflow that captures web-form enquiries in Airtable, classifies each lead as Hot, Warm, Cold or Not a fit from the supplied evidence, and notifies staff with a suggested next action.',
     businessTakeaway: 'Written qualification criteria make follow-up consistent, and treating missing information as unknown protects leads that simply did not share every detail.',
     repoUrl: 'https://github.com/fareedahadedayo09-prog/fareedahadedayo/blob/main/BrightSun_Solar_Lead_System.json',
-    tools: ['n8n', 'airtable'],
+    tools: ['n8n', 'airtable', 'llm'],
     timeline: 'Use-case prototype',
     categories: ['lead-management', 'ai-data'],
     heroVisual: { image: '/screenshots/ai-lead-qualification-workflow.png', caption: 'BrightSun Solar AI lead qualification workflow overview' },
@@ -444,40 +448,50 @@ export const projects: Project[] = [
     },
     solution: {
       summary:
-        'Enquiries arrive through a web form into a connected Airtable base. The n8n workflow qualifies and routes each lead so the sales team knows the next action.',
+        'A visitor submits the web enquiry form and the lead is captured in Airtable. A classification step reads the enquiry and sorts it into Hot, Warm, Cold or Not a fit, using only what the lead actually wrote. Fixed rules then decide what happens next: which staff alert goes out, and when follow-up is due.',
       automated: [
-        'Enquiry intake through the web form.',
-        'Lead information captured in the connected Airtable base.',
-        'Workflow support for qualification and routing.',
+        'Enquiry intake through the web form, captured in the connected Airtable base.',
+        'Duplicate check before classification, so a repeat enquiry updates the existing record.',
+        'Classification into Hot, Warm, Cold or Not a fit, with a reason and a suggested next step.',
+        'Acknowledgement email to the lead, and a staff alert carrying the qualification result.',
+        'Daily digest of the leads that are due for follow-up.',
       ],
       humanControl: [
-        'Team members can use the lead information in Airtable for follow-up.',
+        'If the classification step fails or returns an unusable answer, the lead is queued for manual review instead of being guessed.',
+        'Staff make the actual follow-up contact; the workflow prepares the information and the timing.',
       ],
     },
     workflow: [
       { id: 'trigger', label: 'Trigger', title: 'Enquiry arrives', detail: 'A visitor submits the web enquiry form.', tone: 'trigger' },
-      { id: 'record', label: 'Record', title: 'Capture the lead', detail: 'The form is connected to an Airtable base.', tone: 'record' },
-      { id: 'qualify', label: 'Decision', title: 'Qualify and route', detail: 'The n8n workflow supports lead qualification and routing.', tone: 'decision' },
-      { id: 'followup', label: 'Handoff', title: 'Follow up', detail: 'The team can use the recorded lead information.', tone: 'escalation' },
+      { id: 'record', label: 'Record', title: 'Capture the lead', detail: 'The lead is captured in Airtable and checked for duplicates.', tone: 'record' },
+      { id: 'qualify', label: 'Decision', title: 'Classify', detail: 'A classification step sorts the enquiry into Hot, Warm, Cold or Not a fit, with a reason and a draft reply.', tone: 'decision' },
+      { id: 'route', label: 'Route', title: 'Alert and schedule', detail: 'Fixed rules decide which staff alert goes out and when follow-up is due.', tone: 'escalation' },
+      { id: 'followup', label: 'Handoff', title: 'Follow up', detail: 'The lead receives an acknowledgement; a daily digest lists the follow-ups that are due.', tone: 'default' },
     ],
     result: {
       summary:
         'The workflow is built and has been exercised with test leads, including the acknowledgement email and warm-lead alert shown in the evidence. Detailed path-by-path coverage is still being confirmed.',
       points: [],
-      disclaimer:
-        'No measured business results are available yet.',
     },
     technical: {
       summary:
-        'n8n plus an Airtable base. Enquiries arrive through a web form; the workflow normalises the lead, checks for duplicates, qualifies against the supplied evidence and notifies staff.',
+        'n8n plus an Airtable base, with an LLM step for classification. The classification prompt tells the model to assess only the supplied fields and never to assume budget, ownership or urgency; its output is parsed into a fixed structure (category, reason, next step, draft reply). When the model fails or returns unusable output, a fallback branch sends the lead to manual review. The routing after classification is plain switch logic — no model involvement.',
       dataFlow: [
-        'A visitor submits the web enquiry form.',
-        'Lead information is captured in the connected Airtable base.',
-        'The n8n workflow qualifies the lead and routes it for follow-up.',
+        'A visitor submits the web enquiry form; the lead is captured in Airtable.',
+        'The workflow normalises the fields and checks for duplicates by email address.',
+        'The classification step returns a category, a reason, a suggested next step and a draft acknowledgement.',
+        'The result is saved to the lead record with a follow-up date set by category.',
+        'Routing sends a priority alert for hot leads and a manual-review alert when classification fails; every lead receives an acknowledgement.',
+        'A daily digest lists the leads that are due for follow-up.',
       ],
       decisionLogic: [
         'Leads are classified as Hot, Warm, Cold or Not a fit using only the information supplied in the enquiry.',
-        'A duplicate check runs before qualification, so a repeat enquiry updates the existing record.',
+        'Hot requires an owner or decision-maker, a specific energy problem, a stated budget of at least $5,000 and a timeline of this month or 1–3 months.',
+        'Warm means a relevant enquiry with a specific problem where a hot criterion is unmet or unclear; a tenant without owner approval is never hot.',
+        'Cold means a vague or exploratory enquiry with no clear problem stated; missing information alone never makes a lead cold.',
+        'Not a fit is used only when the enquiry clearly states it is a student project, a vendor, spam, out of area, or not interested — never inferred from missing fields.',
+        'The routing is ordinary code: the category decides which staff alert goes out and when follow-up is due (hot immediately, warm after three days, cold after fourteen, not a fit after thirty).',
+        'A duplicate check runs before classification, so a repeat enquiry updates the existing record.',
       ],
       testing: [
         'Detailed path-by-path test coverage is being confirmed.',
@@ -492,10 +506,9 @@ export const projects: Project[] = [
   // ─────────────────── 4. SKINCARE RETAILER LEAD GENERATION ───────────────────
   {
     slug: 'skincare-retailer-lead-generation',
-    name: 'AI-Powered Lead Generation and Qualification Automation for Skincare Retailers',
-    cardTitle: 'AI-Powered Lead Generation & Qualification',
+    name: 'Lead Generation and Qualification for Skincare Retailers',
     tagline:
-      'An AI-assisted prospect research pipeline that discovers potential skincare retailers, extracts structured business information and applies deterministic qualification rules.',
+      'A prospect research pipeline that discovers potential skincare retailers, checks their own websites for evidence, and applies written qualification rules before writing to Airtable.',
     status: 'progress',
     statusLabel: 'Working prototype',
     statusDetail:
@@ -526,21 +539,19 @@ export const projects: Project[] = [
       summary:
         'An n8n pipeline that discovers candidate retailers through Serper, normalises and deduplicates domains, fetches relevant website pages, uses Gemini 2.5 Flash to structure evidence, validates the extracted fields and applies deterministic qualification rules before writing records to Airtable.',
       automated: [
-        'Run configurable Serper searches for the United Kingdom, United States, Canada and Australia.',
-        'Parse organic results and normalise website URLs into canonical domains.',
-        'Merge same-run duplicates and retain discovery evidence.',
-        'Check existing Airtable records and create or update prospects.',
-        'Fetch the homepage and up to four same-site About, Contact or Brands pages where available.',
-        'Ask Gemini to extract structured business, product, brand, e-commerce and contact fields from fetched page text only.',
-        'Validate the extraction schema, source URLs and literal evidence for found contact details and third-party brands; retry once when validation fails.',
-        'Apply deterministic eligibility rules and write qualification status, reasons and contact fields back to Airtable.',
-        'Record processing errors and calculate a run summary from records touched by the execution.',
+        'Search for candidate retailers in four target markets (United Kingdom, United States, Canada, Australia), keeping the source of every result.',
+        'Reduce website URLs to one standard form per domain and merge duplicates found in the same run.',
+        'Check Airtable first, so an existing prospect is updated rather than copied.',
+        'Fetch the retailer\'s homepage and up to four relevant pages from the same site.',
+        'Ask the AI model to extract business, product, brand and contact fields from those pages only — every value it marks as found must cite the page it came from.',
+        'Check the extracted fields against the fetched pages, and retry once when validation fails.',
+        'Apply written qualification rules and write the result, the reasons and the contact fields back to Airtable.',
+        'Record processing errors and summarise what the run touched.',
       ],
       humanControl: [
-        'Prospects with missing or insufficient evidence are routed to Needs Review rather than being automatically accepted.',
-        'The LLM supplies structured evidence; JavaScript rules make the final qualification decision and hard exclusions cannot be overridden by the model.',
-        'Email validation checks syntax only. An address is not represented as deliverable or verified.',
-        'The scheduled trigger remains disabled while the workflow is being tested; runs are initiated manually.',
+        'Prospects with missing or insufficient evidence go to Needs Review rather than being accepted automatically.',
+        'The AI model supplies structured evidence; written rules make the final decision, and hard exclusions cannot be overridden by the model.',
+        'Email addresses are syntax-checked only — an address is never described as deliverable or verified.',
       ],
     },
     workflow: [
@@ -564,16 +575,14 @@ export const projects: Project[] = [
         { text: 'Gemini extraction ran against fetched website text, and the validator accepted only output whose values and source URLs were supported by that text.', state: 'verified' },
         { text: 'Deterministic qualification produced all three outcomes — Qualified, Needs Review and Rejected — from the same ruleset.', state: 'verified' },
       ],
-      disclaimer:
-        'This is an independent prototype built with demonstration research criteria. It is not a production prospecting service, it works only from public website information, and it has no measured sales or conversion outcomes.',
     },
     technical: {
       summary:
-        'The workflow separates search discovery, domain handling, website evidence collection, AI-assisted extraction, deterministic qualification and Airtable persistence. Gemini 2.5 Flash is called at temperature 0.1 for structured extraction, with Groq running Llama 3.3 70B as a fallback model when Gemini errors or is rate-limited. Gemini does not make the final eligibility decision.',
+        'The workflow separates search discovery, domain handling, website evidence collection, AI-assisted extraction, deterministic qualification and Airtable persistence. Gemini 2.5 Flash is called at a low temperature setting (0.1), which keeps the output close to the source text, with Groq running Llama 3.3 70B as a fallback model when Gemini errors or is rate-limited. Gemini does not make the final eligibility decision.',
       dataFlow: [
         'A manual trigger starts four configurable Serper queries, one each for the United Kingdom, United States, Canada and Australia.',
         'Organic results are parsed into provisional company names, URLs, snippets, market labels and discovery sources.',
-        'JavaScript normalises URLs, derives canonical domains and merges same-batch duplicates while retaining source URLs and snippets.',
+        'JavaScript normalises URLs, derives canonical domains (one standard form of the website address, so example.com and www.example.com count once) and merges same-batch duplicates while retaining source URLs and snippets.',
         'Airtable is searched for existing canonical domains; the workflow creates new records or updates existing ones.',
         'The workflow fetches each homepage and up to four relevant same-site About, Contact or Brands pages. Bot-protection pages are detected and skipped rather than bypassed.',
         'Page text is assembled with per-page and total character limits, then passed to Gemini as the only permitted evidence source.',
@@ -614,10 +623,10 @@ export const projects: Project[] = [
         'Qualification accuracy has not been benchmarked against a hand-reviewed set, so the false-positive and false-negative rate is unknown.',
         'Airtable existing-record lookup and large-dataset performance have not been benchmarked.',
         'Contact email validation is syntactic only and does not prove deliverability.',
+        'The workflow works only from publicly accessible website information.',
         'Website fetching is limited to the homepage and up to four candidate pages; some sites may block automated requests or expose content through JavaScript.',
         'The scheduled trigger is disabled; the workflow is run manually.',
         'No outreach messages are sent and no CRM campaign is created.',
-        'No production deployment and no measured business results are claimed.',
       ],
       examplePayload: `{
   "company_name": "Example Skincare Retailer",
@@ -661,14 +670,14 @@ export const projects: Project[] = [
     status: 'progress',
     statusLabel: 'In Progress',
     statusDetail:
-      'Ongoing project. The storefront and Lumi assistant are live as a demo; the Make.com, Supabase, Airtable and Klaviyo automation is a prototype still being tested and reviewed. No recovered orders, conversion gains or customer results are claimed.',
-    // [CONFIRM] 'react' removed from tools: the live demo serves static .html
-    // pages (products.html, faq.html), so the React claim is unverified (D5).
-    statusNote: 'An ongoing project and a fictional brand. The storefront and assistant run as a public demo; the automation is a prototype still being tested and reviewed. No recovered orders or conversion results are claimed.',
+      'Ongoing project. The storefront and Lumi assistant are live as a demo; the automation is a prototype still being tested and reviewed.',
+    // React storefront confirmed by the owner (December 2026 implementation
+    // brief). Keep the case study, project docs and tools page consistent.
+    statusNote: 'An ongoing project and a fictional brand. The storefront and assistant run as a public demo; the automation is a prototype still being tested and reviewed.',
     cardProblem: 'Follow-up after an abandoned cart depends on someone noticing, and the same product questions get answered from memory, so replies vary and timing is late.',
     cardSolution: 'A fictional skincare storefront with an AI shopping assistant, connected to a prototype lifecycle engine that stages reminders with consent and suppression checks instead of sending them blind.',
     businessTakeaway: 'Follow-up works only when consent, timing and suppression are decided before a message is prepared. The rules stay deterministic, and ambiguous cases go to a person.',
-    tools: ['make', 'supabase', 'airtable', 'klaviyo', 'llm', 'webhooks'],
+    tools: ['react', 'make', 'supabase', 'airtable', 'klaviyo', 'llm', 'webhooks'],
     timeline: 'Ongoing project',
     categories: ['ecommerce-ops', 'customer-experience', 'ai-data'],
     heroVisual: {

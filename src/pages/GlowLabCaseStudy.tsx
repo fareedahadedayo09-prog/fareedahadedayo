@@ -92,9 +92,8 @@ export function GlowLabCaseStudy() {
             </div>
 
             <div className="notice" style={{ marginTop: '1.1rem' }} role="status">
-              <strong>Status: ongoing project.</strong> GlowLab is not finished. The storefront and assistant are live
-              as a demo; the automation is a prototype that is still being tested and reviewed. Nothing on this page
-              reports recovered orders, conversion gains or real customer usage, because none of that has been measured.
+              <strong>Status: ongoing project.</strong> The storefront and assistant run as a public demo; the
+              automation is a prototype that is still being tested and reviewed.
               <div className="gl-status__links" style={{ marginTop: '0.9rem' }}>
                 <a className="btn btn--primary btn--small" href={GLOWLAB_DEMO_URL} target="_blank" rel="noopener noreferrer">
                   Open the demo storefront
@@ -316,8 +315,7 @@ export function GlowLabCaseStudy() {
               })}
             </div>
             <p className="faint" style={{ fontSize: '0.82rem', marginTop: '1rem' }}>
-              Checks carried out on {GLOWLAB_VERIFIED_ON}. A build that loads is not the same as a system that has been
-              proven under real load, and this page does not pretend otherwise.
+              Checks carried out on {GLOWLAB_VERIFIED_ON} against the deployed demo.
             </p>
           </section>
 
