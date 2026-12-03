@@ -4496,16 +4496,3 @@ a.contact-row:hover .contact-row__value {
   border-color: rgba(224, 78, 27, 0.35);
   background: transparent;
 }
-
-/* ── Principles page: numbered privacy/documentation cards ─────── */
-
-.principle-card {
-  display: flex;
-  flex-direction: column;
-}
-
-.principle-card__num {
-  font-size: 0.68rem;
-  letter-spacing: 0.15em;
-  color: var(--accent);
-}

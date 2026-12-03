@@ -21,18 +21,21 @@ export const site = {
   name: 'Fareedah Adedayo',
   wordmark: 'Fareedah Adedayo',
   wordmarkShort: 'FA',
-  roleLabel: 'AI Automation Engineer',
+  roleLabel: 'AI Automation Engineer · E-commerce operations',
   location: 'Abuja, Nigeria · Remote',
   availability: 'Available for remote projects.',
 
-  headline: 'Automation for better\u2011run e\u2011commerce operations.',
+  headline:
+    'I build automation workflows for e-commerce businesses, from order processing and returns to lead generation and customer operations.',
   heroLead:
-    'I build AI automation workflows for online businesses: order checks, customer replies, returns and lead follow-ups, so your team can focus on growing.',
+    'I start with the process, not the tool. I map how the work actually happens, design the rules, and build workflows that handle the routine steps — with clear points where a person takes over.',
 
+  // Main navigation. Simulators, Tools and the Calculator stay reachable
+  // through the footer, out of the main nav.
   nav: [
-    { label: 'Projects', href: '/projects' },
-    { label: 'Capabilities', href: '/#capabilities' },
-    { label: 'How I Work', href: '/#how-i-work' },
+    { label: 'Home', href: '/' },
+    { label: 'Work', href: '/projects' },
+    { label: 'What I Build', href: '/#capabilities' },
     { label: 'About', href: '/#about' },
     { label: 'Contact', href: '/#contact' },
   ],
@@ -79,7 +82,7 @@ export const site = {
   og: {
     title: 'Fareedah Adedayo, AI Automation Engineer',
     description:
-      'Automation for better-run e-commerce operations. Order checks, customer replies, returns and lead follow-ups handled by reliable workflows.',
+      'I build automation workflows for e-commerce businesses — order processing, returns, lead generation and customer operations — with clear rules and clear points where a person steps in.',
     image: 'https://fareedahadedayo.vercel.app/og-preview-cream-v1.png',
   },
 }

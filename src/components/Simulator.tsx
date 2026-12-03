@@ -55,11 +55,9 @@ export function Simulator({ simulatorId }: { simulatorId: SimulatorId }) {
   return (
     <div className="simulator" aria-label={`Interactive simulator: ${def.title}`}>
       <div className="simulator__head">
-        <div className="stack-sm" style={{ maxWidth: '760px' }}>
-          <span className="eyebrow" style={{ position: 'static' }}>Interactive demonstration</span>
-          <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{def.title}</h3>
-          <p className="muted" style={{ fontSize: '0.84rem', margin: 0 }}>{def.subtitle}</p>
-        </div>
+        {/* Title and subtitle are rendered once, above the card, by the
+            Simulators page — not repeated inside the component. */}
+        <span className="eyebrow" style={{ position: 'static' }}>Interactive demonstration</span>
         <span className="tag simulator__notice">Simulation only · no live systems</span>
       </div>
 

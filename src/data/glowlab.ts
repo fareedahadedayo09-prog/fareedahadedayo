@@ -453,8 +453,7 @@ export const GLOWLAB_PROGRESS: { title: string; caption: string; items: Progress
     title: 'Implemented',
     caption: 'Built and visible',
     items: [
-      // [CONFIRM] The deployed demo serves static .html pages; the "React"
-      // framing was removed until the owner confirms the storefront stack.
+      // React storefront confirmed by the owner (December 2026 brief).
       { title: 'Storefront', state: 'done', note: 'Catalogue, product views, cart and demo checkout are deployed on Vercel as a demo.' },
       { title: 'Demo checkout flow', state: 'done', note: 'Order summary, simulated payment notice and confirmation step.' },
       { title: 'Policy and FAQ content', state: 'done', note: 'Shipping, payment, returns and privacy answers, plus demo-payment wording at checkout.' },
@@ -576,4 +575,4 @@ export const GLOWLAB_INTERFACE_SHOTS: { src: string; title: string; alt: string;
 /* ── Scope note ─────────────────────────────────────────────────────── */
 
 export const GLOWLAB_SCOPE_NOTE =
-  'GlowLab is a fictional brand built as a personal project. The storefront takes no payment and dispatches nothing, the automation has not been connected to a real retailer, and no customer data, orders or revenue figures are being reported. The portfolio update that presents this case study is finished; the project itself is not.'
+  'GlowLab is a fictional brand built as a personal project. The storefront takes no payment and dispatches nothing, the automation has not been connected to a real retailer, and no customer data, orders or revenue figures are being reported.'

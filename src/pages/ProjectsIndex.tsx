@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ProjectCard } from '../components/ProjectCard'
 import { ArrowRight } from '../components/Icons'
+import { toolDisplayName } from '../data/tools'
 import {
   FILTER_CATEGORIES,
   projects,
@@ -105,7 +106,7 @@ export function ProjectsIndex() {
                   className={`filter-bar__btn ${toolFilter === t ? 'is-active' : ''}`}
                   onClick={() => setToolFilter(t)}
                 >
-                  {t}
+                  {toolDisplayName(t)}
                 </button>
               ))}
             </div>

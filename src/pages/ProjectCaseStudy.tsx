@@ -245,14 +245,10 @@ export function ProjectCaseStudy() {
                   <img src={project.workflowScreenshot} alt={project.workflowScreenshotAlt ?? `${project.name} workflow canvas`} loading="lazy" style={{ display: 'block', width: '100%', height: 'auto', borderRadius: '12px', border: '1px solid var(--border)' }} />
                 </a>
                 <figcaption className="muted" style={{ fontSize: '0.85rem', marginTop: '0.7rem' }}>
-                  The workflow canvas for {project.name}. Open the image to see it in full size. Nodes shown do not by themselves establish that every path was tested.
+                  The workflow canvas for {project.name}. Open the image to see it in full size.
                 </figcaption>
               </figure>
-            ) : (
-              <p className="muted" style={{ marginTop: '1.4rem', fontSize: '0.9rem' }}>
-                The original workflow screenshot is not available yet.
-              </p>
-            )}
+            ) : null}
           </section>
 
           <section className="cs-section" id="workflow">

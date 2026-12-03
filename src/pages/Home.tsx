@@ -4,7 +4,7 @@ import { ArrowRight, CheckIcon } from '../components/Icons'
 import { CalendlyEmbed, CALENDLY_LINK } from '../components/CalendlyEmbed'
 import { site } from '../data/site'
 import { projects } from '../data/projects'
-import { about, methodology } from '../data/content'
+import { about, approach } from '../data/content'
 import { services } from '../data/services'
 import { problemCategories } from '../data/problems'
 
@@ -128,6 +128,14 @@ export function Home() {
               )
             })}
           </div>
+
+          <p className="muted" style={{ marginTop: '1.8rem', fontSize: '0.95rem', maxWidth: '64ch' }}>
+            Want to see what automating one of these could be worth?{' '}
+            <Link to="/calculator" className="link-arrow">
+              The calculator works through your own numbers
+              <ArrowRight width={12} height={12} />
+            </Link>
+          </p>
         </div>
       </section>
 
@@ -135,19 +143,26 @@ export function Home() {
       <section className="section section--alt" id="how-i-work">
         <div className="shell">
           <div className="section-head">
-            <span className="eyebrow"><span className="eyebrow__num">04</span>How I work</span>
-            <h2>Five steps, in this order</h2>
+            <span className="eyebrow"><span className="eyebrow__num">04</span>Approach</span>
+            <h2>How I approach automation</h2>
+            <p className="lede" style={{ marginTop: '0.6rem', maxWidth: '56ch' }}>
+              {approach.opener}
+            </p>
           </div>
 
           <div className="principles principles--process">
-            {methodology.map((step) => (
-              <div className="principle" key={step.n}>
-                <span className="principle__num">{String(step.n).padStart(2, '0')}</span>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
+            {approach.principles.map((principle, i) => (
+              <div className="principle" key={principle.title}>
+                <span className="principle__num">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{principle.title}</h3>
+                <p>{principle.body}</p>
               </div>
             ))}
           </div>
+
+          <p className="muted" style={{ marginTop: '1.8rem', fontSize: '0.95rem', maxWidth: '64ch' }}>
+            {approach.closing}
+          </p>
         </div>
       </section>
 
@@ -162,9 +177,11 @@ export function Home() {
 
             <p className="lede">{about.lead}</p>
 
-            <p className="muted" style={{ fontSize: '0.95rem', lineHeight: 1.7, maxWidth: '62ch' }}>
-              {about.paragraphs[0]}
-            </p>
+            {about.paragraphs.map((paragraph) => (
+              <p key={paragraph} className="muted" style={{ fontSize: '0.95rem', lineHeight: 1.7, maxWidth: '62ch', margin: 0 }}>
+                {paragraph}
+              </p>
+            ))}
 
             <dl className="stack" style={{ gap: 0, margin: 0, borderTop: '1px solid var(--border)' }}>
               {about.facts.map((fact) => (

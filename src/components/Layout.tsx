@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { site, CALENDLY_URL } from '../data/site'
+import { site } from '../data/site'
 import { HashLink } from './HashLink'
 import { ArrowRight, CloseIcon, MenuIcon } from './Icons'
 
@@ -57,11 +57,8 @@ function Header() {
   const cta = site.ctas.primary as { label: string; href: string; external?: boolean }
   const closeMenu = () => setOpen(false)
 
-  // Always show the six section links. On non-home pages, prepend a "Home" link.
-  const isHome = location.pathname === '/'
-  const mobileLinks = isHome
-    ? site.nav
-    : [{ label: 'Home', href: '/' }, ...site.nav]
+  // site.nav already starts with Home, so the mobile list mirrors it directly.
+  const mobileLinks = site.nav
 
   return (
     <>
@@ -149,7 +146,7 @@ function Header() {
                 const isAnchor = item.href.startsWith('/#') || item.href.startsWith('#')
                 const isHomeLink = item.href === '/'
                 const style = { '--i': i } as React.CSSProperties
-                const num = String(i + (isHome ? 1 : 0)).padStart(2, '0')
+                const num = String(i + 1).padStart(2, '0')
                 if (isAnchor) {
                   return (
                     <li key={item.label} style={style}>
@@ -168,7 +165,7 @@ function Header() {
                       className="mobile-nav__link"
                       onClick={closeMenu}
                     >
-                      <span className="mobile-nav__num">{isHomeLink ? '00' : num}</span>
+                      <span className="mobile-nav__num">{num}</span>
                       <span>{item.label}</span>
                     </NavLink>
                   </li>
@@ -221,79 +218,54 @@ function Footer() {
     <footer className="site-footer">
       <div className="shell">
         <div className="section--tight" style={{ padding: 0 }}>
-          <div className="section-head section-head--row">
-            <div className="stack" style={{ gap: '1.1rem' }}>
-              <div className="cluster" style={{ gap: '0.65rem' }}>
-                <strong style={{ fontWeight: 600 }}>{site.wordmark}</strong>
-              </div>
-              <p className="lede" style={{ maxWidth: '56ch' }}>
-                {site.heroLead}
-              </p>
-            </div>
+          <div className="section-head" style={{ marginBottom: '1.6rem' }}>
+            <h2 style={{ fontSize: 'clamp(1.5rem, 1.15rem + 1.7vw, 2.1rem)' }}>
+              Have a process you'd like to improve?
+            </h2>
+            <p className="lede" style={{ marginTop: '0.6rem', maxWidth: '56ch' }}>
+              I build automation systems for e-commerce and online businesses. Let's talk about what
+              you're trying to solve.
+            </p>
+          </div>
 
-            <div className="cluster" style={{ gap: '0.6rem', flexWrap: 'wrap' }}>
-              <a href={CALENDLY_URL} target="_blank" rel="noreferrer" className="btn btn--primary">
-                Book a call
-                <ArrowRight width={14} height={14} />
+          <div className="cluster" style={{ gap: '1.4rem', flexWrap: 'wrap', paddingBottom: '2rem' }}>
+            <a className="link-arrow" href={contact.email.href}>
+              {contact.email.detail ?? contact.email.label}
+            </a>
+            {contact.linkedin.href ? (
+              <a className="link-arrow" href={contact.linkedin.href} target="_blank" rel="noreferrer">
+                LinkedIn
               </a>
-              <a href={contact.email.href} className="btn btn--secondary">
-                Send an email
+            ) : null}
+            {contact.github.href ? (
+              <a className="link-arrow" href={contact.github.href} target="_blank" rel="noreferrer">
+                GitHub
               </a>
-            </div>
+            ) : null}
+            {/* Renders only when a real resume file exists; never a placeholder URL. */}
+            {contact.resume.href ? (
+              <a className="link-arrow" href={contact.resume.href} target="_blank" rel="noreferrer">
+                Resume
+              </a>
+            ) : null}
           </div>
 
           <hr className="divider" />
 
           <div
-            className="grid-2"
-            style={{ paddingTop: '2.2rem', paddingBottom: '2.4rem' }}
+            className="cluster"
+            style={{ gap: '1.4rem', flexWrap: 'wrap', paddingTop: '1.6rem' }}
           >
-            <div className="stack-sm">
-              <span className="eyebrow">Contact</span>
-              <div className="stack-sm">
-                {contact.email.href ? (
-                  <a className="link-arrow" href={contact.email.href}>
-                    {contact.email.detail ?? contact.email.label}
-                  </a>
-                ) : null}
-                {contact.linkedin.href ? (
-                  <a className="link-arrow" href={contact.linkedin.href} target="_blank" rel="noreferrer">
-                    LinkedIn
-                  </a>
-                ) : null}
-                {contact.github.href ? (
-                  <a className="link-arrow" href={contact.github.href} target="_blank" rel="noreferrer">
-                    GitHub
-                  </a>
-                ) : null}
-                {contact.resume.href ? (
-                  <a className="link-arrow" href={contact.resume.href} target="_blank" rel="noreferrer">
-                    Resume
-                  </a>
-                ) : null}
-              </div>
-            </div>
-
-            <div className="stack-sm">
-              <span className="eyebrow">Explore</span>
-              <div className="stack-sm">
-                <Link to="/projects" className="faint">Projects</Link>
-                <HashLink to="/#capabilities" className="faint">Capabilities</HashLink>
-                <HashLink to="/#how-i-work" className="faint">How I Work</HashLink>
-                <HashLink to="/#about" className="faint">About</HashLink>
-                <HashLink to="/#contact" className="faint">Contact</HashLink>
-                <Link to="/tools" className="faint">Tools</Link>
-                <Link to="/simulators" className="faint">Simulators</Link>
-                <Link to="/calculator" className="faint">Calculator</Link>
-                <Link to="/principles" className="faint">Principles</Link>
-              </div>
-            </div>
+            <Link to="/projects" className="faint">Projects</Link>
+            <Link to="/tools" className="faint">Tools</Link>
+            <Link to="/simulators" className="faint">Simulators</Link>
+            <Link to="/calculator" className="faint">Calculator</Link>
           </div>
 
           <hr className="divider" />
 
           <p className="faint mono" style={{ fontSize: '0.72rem', paddingTop: '1.6rem', paddingBottom: '0.5rem' }}>
-            {site.roleLabel} · {site.location}
+            {site.name} · AI Automation Engineer · {site.location}
           </p>
         </div>
       </div>
