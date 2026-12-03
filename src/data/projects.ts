@@ -79,6 +79,14 @@ export type Project = {
     /** If true, use the interactive simulator on the case-study page instead of a static image. */
     useSimulator?: boolean
   }
+  /**
+   * Cover workflow diagram: shown at the top of the project card and at the
+   * start of the case study, opening in the zoomable ImageLightbox. Source
+   * artwork supplied by the owner (December 2026); files live in
+   * public/covers/. Distinct from heroVisual/workflowScreenshot, which remain
+   * the n8n canvas evidence in the technical layer.
+   */
+  cover?: { image: string; alt: string }
   hasSimulator?: boolean
   /** Original n8n canvas screenshot, when available. */
   workflowScreenshot?: string
@@ -163,6 +171,10 @@ export const projects: Project[] = [
     timeline: 'Personal build',
     categories: ['ecommerce-ops', 'customer-experience'],
     heroVisual: { image: '/screenshots/cod-order-confirmation-workflow.png', caption: 'Cash-on-delivery order confirmation workflow overview' },
+    cover: {
+      image: '/covers/cod-order-confirmation.png',
+      alt: 'Workflow diagram: a customer places a cash-on-delivery order, details are checked for duplicates and missing information, high-value orders go to staff review, and routine orders receive a confirmation message with confirmed, cancelled and reminder paths.',
+    },
     hasSimulator: true,
     evidenceIntro: 'These screenshots show test orders, not real customer orders. Select an image to view it at full size.',
     evidence: [
@@ -291,6 +303,10 @@ export const projects: Project[] = [
     timeline: 'Prototype',
     categories: ['ecommerce-ops', 'customer-experience'],
     heroVisual: { image: '/screenshots/returns-refund-handler-workflow.png', caption: 'Returns and refund handler workflow overview' },
+    cover: {
+      image: '/covers/returns-refunds.png',
+      alt: 'Workflow diagram: a customer requests a return, the request is checked against the 30-day policy window, eligible returns are approved and refunded, and ineligible requests are escalated for review.',
+    },
     hasSimulator: true,
     problem: {
       summary:
@@ -406,6 +422,10 @@ export const projects: Project[] = [
     timeline: 'Use-case prototype',
     categories: ['lead-management', 'ai-data'],
     heroVisual: { image: '/screenshots/ai-lead-qualification-workflow.png', caption: 'BrightSun Solar AI lead qualification workflow overview' },
+    cover: {
+      image: '/covers/solar-lead-qualification.png',
+      alt: 'Workflow diagram: a lead fills out a form, details are checked, the lead is scored, and qualified leads go to the sales team, unclear cases receive a follow-up message, and unsuitable leads move to a nurture list.',
+    },
     hasSimulator: true,
     evidenceIntro: 'These screenshots show a test lead, not a real customer enquiry. Select an image to view it at full size.',
     evidence: [
@@ -523,6 +543,10 @@ export const projects: Project[] = [
     repoUrl: 'https://github.com/fareedahadedayo09-prog/fareedahadedayo/tree/main/projects/skincare-retailer-lead-generation',
     timeline: 'Independent technical assessment',
     categories: ['lead-management', 'ai-data'],
+    cover: {
+      image: '/covers/skincare-lead-generation.png',
+      alt: 'Workflow diagram: targeted searches find candidate retailers, each website is checked, duplicates are removed, email and business details are gathered, AI qualification runs, and results are saved to Airtable as qualified, needs review or not a fit.',
+    },
     problem: {
       summary:
         'Finding independent multi-brand skincare retailers across several markets requires repeated searches, manual website reviews and copying business details into a structured prospect list.',
