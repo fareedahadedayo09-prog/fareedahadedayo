@@ -28,7 +28,7 @@ export function ToolsEcosystem() {
             {toolStack.map((group) => (
               <div key={group.title} className="toolgroup">
                 <div className="toolgroup__head">
-                  <h2 className="toolgroup__title" dangerouslySetInnerHTML={{ __html: group.title }} />
+                  <h2 className="toolgroup__title">{group.title}</h2>
                   <span className="toolgroup__rule" aria-hidden="true" />
                 </div>
                 <ul className="toollogogrid" role="list">

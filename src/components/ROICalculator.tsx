@@ -57,7 +57,7 @@ export function ROICalculator() {
       <div className="roi__inputs">
         <div className="cluster cluster--between" style={{ marginBottom: '0.5rem' }}>
           <span className="eyebrow">Work the numbers</span>
-          <span className="badge badge--illustrative">Illustrative defaults</span>
+          <span className="tag">Illustrative defaults</span>
         </div>
 
         <div className="stack">

@@ -67,7 +67,7 @@ A fictional e-commerce prototype exploring AI-assisted product guidance and cust
 | Programming | JavaScript, TypeScript |
 | APIs and integration | REST APIs, webhooks, JSON |
 | Data and operations | Airtable, PostgreSQL, Supabase |
-| AI integrations | OpenAI, Anthropic, Gemini |
+| AI integrations | Google Gemini (Groq as a fallback provider in one project) |
 | Development | Git, GitHub, React, Vite |
 
 I distinguish between tools used in completed project work and technologies I am actively developing further. The presence of a tool here does not imply production-level expertise.

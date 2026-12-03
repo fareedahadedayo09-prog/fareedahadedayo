@@ -9,8 +9,8 @@ import { GLOWLAB_DEMO_URL, GLOWLAB_PREVIEWS, GLOWLAB_VERIFIED_ON } from '../data
  * `Content-Security-Policy: frame-ancestors 'self' https://*.e2b.app`,
  * which blocks framing from the production portfolio origin. Rather than
  * ship an empty frame or an invented mock-up, this shows real screenshots of
- * the live site with an explicit "Visit Live Demo" link that opens the real
- * storefront in a new tab.
+ * the demo site with an explicit "Open the demo storefront" link that opens
+ * the real site in a new tab.
  */
 export function LiveDemoPreview() {
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop')
@@ -21,7 +21,7 @@ export function LiveDemoPreview() {
       <div className="gl-demo__bar">
         <span className="gl-demo__live">
           <span className="gl-demo__pulse" aria-hidden="true" />
-          Live Demo — Project in Progress
+          Demo storefront · project in progress
         </span>
 
         <span className="gl-demo__url mono" aria-hidden="true">
@@ -49,11 +49,11 @@ export function LiveDemoPreview() {
           href={GLOWLAB_DEMO_URL}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Open the live GlowLab demo storefront in a new tab"
+          aria-label="Open the GlowLab demo storefront in a new tab"
         >
           <img src={active.src} alt={active.alt} loading="eager" decoding="async" />
           <span className="gl-demo__shot-hover" aria-hidden="true">
-            Open the live demo
+            Open the demo storefront
             <ArrowRight width={14} height={14} />
           </span>
         </a>
@@ -63,12 +63,12 @@ export function LiveDemoPreview() {
         <div>
           <p className="gl-demo__caption">{active.caption}</p>
           <p className="gl-demo__note">
-            Captured from the live site on {GLOWLAB_VERIFIED_ON}. The storefront’s security policy blocks embedding on
+            Captured from the demo site on {GLOWLAB_VERIFIED_ON}. The storefront’s security policy blocks embedding on
             this domain, so the preview opens the real site in a new tab.
           </p>
         </div>
         <a className="btn btn--primary btn--small" href={GLOWLAB_DEMO_URL} target="_blank" rel="noopener noreferrer">
-          Visit Live Demo
+          Open the demo storefront
           <ArrowRight width={14} height={14} />
         </a>
       </div>

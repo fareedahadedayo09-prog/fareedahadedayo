@@ -6,6 +6,8 @@ import { ProjectCaseStudy } from './pages/ProjectCaseStudy'
 import { GlowLabCaseStudy } from './pages/GlowLabCaseStudy'
 import { ToolsEcosystem } from './pages/ToolsEcosystem'
 import { Simulators } from './pages/Simulators'
+import { Calculator } from './pages/Calculator'
+import { Principles } from './pages/Principles'
 import { NotFound } from './pages/NotFound'
 
 export default function App() {
@@ -19,6 +21,8 @@ export default function App() {
           <Route path="projects/:slug" element={<ProjectCaseStudy />} />
           <Route path="tools" element={<ToolsEcosystem />} />
           <Route path="simulators" element={<Simulators />} />
+          <Route path="calculator" element={<Calculator />} />
+          <Route path="principles" element={<Principles />} />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>

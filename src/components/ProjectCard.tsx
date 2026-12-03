@@ -1,85 +1,55 @@
 import { Link } from 'react-router-dom'
 import type { Project } from '../data/projects'
-import { PROJECT_CATEGORY_LABELS } from '../data/projects'
+import { toolDisplayName } from '../data/tools'
 import { ArrowRight } from './Icons'
-import { StatusBadge } from './StatusBadge'
 
 /**
- * Project card for the project library.
- * Plain-English problem and system summary up front; one status badge; tags.
+ * Project card. Five elements only, per the content spec:
+ *   business title, business problem, what the system does,
+ *   technologies as plain text (3-5), and links to the case study and code.
+ *
+ * No status badges, no category or timeline chips. Honest status lives in
+ * plain sentences inside the case study (project.statusNote).
  */
 export function ProjectCard({ project }: { project: Project }) {
-  const cover = project.heroVisual?.image
+  const tech = project.tools.slice(0, 5).map(toolDisplayName).join(' · ')
 
   return (
-    <article className="project-card">
-      <Link to={`/projects/${project.slug}`} className="project-card__media" aria-label={`${project.name} case study`}>
-        {cover ? (
-          <img
-            src={cover}
-            alt={project.heroVisual?.caption ?? project.name}
-            loading="lazy"
-            decoding="async"
-            style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
-          />
-        ) : (
-          <span
-            className="mono"
-            style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'grid',
-              placeItems: 'center',
-              padding: '1.4rem',
-              textAlign: 'center',
-              color: 'var(--text-faint)',
-              letterSpacing: '0.08em',
-              fontSize: '0.72rem',
-              lineHeight: 1.7,
-            }}
-          >
-            {project.tools.join(' · ')}
-          </span>
-        )}
-      </Link>
-
+    <article className="project-card project-card--text">
       <div className="project-card__body">
-        <div className="cluster" style={{ gap: '0.5rem', flexWrap: 'wrap' }}>
-          <StatusBadge tone={project.status} label={project.statusLabel} />
-          {project.categories.slice(0, 2).map((cat) => (
-            <span key={cat} className="tag">
-              {PROJECT_CATEGORY_LABELS[cat]}
-            </span>
-          ))}
-        </div>
-
         <h3 className="project-card__title">
           <Link to={`/projects/${project.slug}`}>{project.cardTitle ?? project.name}</Link>
         </h3>
 
-        <p className="project-card__desc" style={{ margin: 0 }}>
-          {project.tagline}
-        </p>
+        {project.cardProblem ? (
+          <p className="project-card__block">
+            <span className="project-card__label">The problem</span>
+            <span>{project.cardProblem}</span>
+          </p>
+        ) : (
+          <p className="project-card__desc">{project.tagline}</p>
+        )}
 
-        <div className="project-card__tags">
-          {project.tools.map((tool) => (
-            <span key={tool} className="tag">
-              {tool}
-            </span>
-          ))}
-        </div>
+        {project.cardSolution ? (
+          <p className="project-card__block">
+            <span className="project-card__label">What the system does</span>
+            <span>{project.cardSolution}</span>
+          </p>
+        ) : null}
+
+        <p className="project-card__tech mono">{tech}</p>
 
         <div className="project-card__foot">
-          <span
-            className="faint mono"
-            style={{ fontSize: '0.68rem', letterSpacing: '0.1em', textTransform: 'uppercase' }}
-          >
-            {project.timeline}
-          </span>
           <Link to={`/projects/${project.slug}`} className="link-arrow">
-            View case study
+            Read the case study
             <ArrowRight width={12} height={12} />
           </Link>
+          {project.repoUrl ? (
+            <a href={project.repoUrl} target="_blank" rel="noreferrer" className="link-arrow">
+              View code
+              <ArrowRight width={12} height={12} />
+            </a>
+          ) : null}
         </div>
       </div>
     </article>

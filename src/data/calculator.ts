@@ -6,7 +6,7 @@
  *
  *  All defaults are illustrative and are labelled as such in the UI. Visitors
  *  are told the results are estimates from their own inputs, not guaranteed
- *  savings and not actual client results.
+ *  savings and not measured results from earlier builds.
  *
  *  To change the example assumptions, edit `DEFAULT_INPUTS` below.
  * ──────────────────────────────────────────────────────────────────────────
@@ -205,4 +205,4 @@ export const CALC_FIELDS: CalcField[] = [
 ]
 
 export const CALC_DISCLAIMER =
-  'These are estimates based on your inputs, not guaranteed savings or actual client results. Validate the assumptions against your own operational data before making an investment decision.'
+  'These are estimates based on your inputs, not guaranteed savings and not measured results from earlier builds. Validate the assumptions against your own operational data before making an investment decision.'
