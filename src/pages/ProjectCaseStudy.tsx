@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import type { Project } from '../data/projects'
 import { getProject, relatedProjects } from '../data/projects'
 import { toolDisplayName } from '../data/tools'
 import { ArrowRight, CheckIcon, AlertIcon } from '../components/Icons'
+import { ImageLightbox } from '../components/ImageLightbox'
 import { ProjectCard } from '../components/ProjectCard'
 import { SIMULATORS } from '../data/simulators'
 
@@ -53,6 +54,7 @@ function SubHead({ children }: { children: ReactNode }) {
 export function ProjectCaseStudy() {
   const { slug } = useParams()
   const project = slug ? getProject(slug) : undefined
+  const [coverOpen, setCoverOpen] = useState(false)
 
   if (!project) {
     return (
@@ -121,6 +123,32 @@ export function ProjectCaseStudy() {
 
       <section style={{ paddingBottom: 'clamp(4rem, 3rem + 4vw, 6rem)' }}>
         <div className="shell shell-narrow">
+          {project.cover ? (
+            <>
+              <figure className="cs-cover">
+                <button
+                  type="button"
+                  className="cs-cover__trigger"
+                  onClick={() => setCoverOpen(true)}
+                  aria-label={`Open a zoomable view of the ${project.name} workflow diagram`}
+                >
+                  <img src={project.cover.image} alt={project.cover.alt} decoding="async" />
+                </button>
+                <figcaption className="muted">
+                  The {project.name} workflow at a glance. Click the diagram to open it in a zoomable
+                  viewer.
+                </figcaption>
+              </figure>
+              <ImageLightbox
+                open={coverOpen}
+                onClose={() => setCoverOpen(false)}
+                src={project.cover.image}
+                alt={project.cover.alt}
+                label={`${project.name} workflow diagram`}
+              />
+            </>
+          ) : null}
+
           {/* ═══════════ Business layer ═══════════ */}
           <div className="cs-layer">
             <span className="cs-layer__label mono">The business case</span>
