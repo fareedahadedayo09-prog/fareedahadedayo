@@ -158,7 +158,7 @@ export function ProjectsIndex() {
 
           <div className="notice" style={{ marginTop: '1.8rem' }}>
             <strong>Status conventions.</strong> Every project's status is labelled up front. <em>Completed</em>{' '}
-            means the core path is built and has been run against a test set. <em>In progress / prototype</em>{' '}
+            means the core path is built and has been run against a documented test set. No project is labelled this yet. <em>In progress / prototype</em>{' '}
             means a working demonstration that is not connected to live data or real customer-facing
             channels. <em>Planned</em> means designed but not yet built. No project on this page is
             presented as deployed to production unless I can point at the deployment.
