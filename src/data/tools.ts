@@ -1,13 +1,16 @@
 /**
  * ──────────────────────────────────────────────────────────────────────────
- *  TOOLS & TECHNOLOGIES, visual logo grid data
+ *  TOOLS & TECHNOLOGIES
  * ──────────────────────────────────────────────────────────────────────────
- *  Ordered list of groups, each with a set of tools. Logos come from the
- *  official Simple Icons CDN for recognised brands. For concepts with no
- *  single-brand logo (REST APIs, Webhooks, pgvector, Airtable Interfaces)
- *  we render a minimal custom mark defined in ToolCustomMarks.tsx, never
- *  an invented brand logo.
- * ──────────────────────────────────────────────────────────────────────────
+ *  Ordered list of groups for the /tools page. Logos come from the official
+ *  Simple Icons CDN for recognised brands. For concepts with no single-brand
+ *  logo (REST APIs, Webhooks, pgvector, Airtable Interfaces) we render a
+ *  minimal custom mark defined in ToolCustomMarks.tsx, never an invented
+ *  brand logo.
+ *
+ *  Only tools with evidence in at least one project or build are listed.
+ *  [CONFIRM] Botpress was removed 2026-12: no project uses it and the owner
+ *  has not confirmed it. Add it back only with confirmation.
  */
 
 export type ToolLogo =
@@ -34,7 +37,7 @@ export const toolStack: ToolGroup[] = [
     ],
   },
   {
-    title: 'E-commerce &amp; Customer Lifecycle',
+    title: 'E-commerce & Customer Lifecycle',
     tools: [
       { name: 'Shopify', logo: { kind: 'simple-icons', slug: 'shopify', hex: '96BF48' } },
       { name: 'Klaviyo', logo: { kind: 'simple-icons', slug: 'klaviyo', hex: '4A37E8' } },
@@ -42,16 +45,17 @@ export const toolStack: ToolGroup[] = [
     ],
   },
   {
-    title: 'AI &amp; Conversational Systems',
+    title: 'AI & Conversational Systems',
+    // [CONFIRM] OpenAI and Anthropic were removed: no project in this repo
+    // uses them, and the old toolkit claim was unverified. Add them back only
+    // if the owner confirms real experience worth listing.
     tools: [
-      { name: 'OpenAI', logo: { kind: 'simple-icons', slug: 'openai', hex: 'FFFFFF' } },
-      { name: 'Anthropic', logo: { kind: 'simple-icons', slug: 'anthropic', hex: 'D97757' } },
       { name: 'Google Gemini', logo: { kind: 'simple-icons', slug: 'googlegemini', hex: '8E75B2' } },
-      { name: 'Botpress', logo: { kind: 'simple-icons', slug: 'botpress', hex: 'F77026' } },
+      { name: 'Groq', logo: { kind: 'simple-icons', slug: 'groq', hex: 'F55036' } },
     ],
   },
   {
-    title: 'Databases &amp; Data Management',
+    title: 'Databases & Data Management',
     tools: [
       { name: 'Airtable', logo: { kind: 'simple-icons', slug: 'airtable', hex: 'FCB400' } },
       { name: 'Supabase', logo: { kind: 'simple-icons', slug: 'supabase', hex: '3ECF8E' } },
@@ -61,7 +65,7 @@ export const toolStack: ToolGroup[] = [
     ],
   },
   {
-    title: 'Communication &amp; Productivity',
+    title: 'Communication & Productivity',
     tools: [
       { name: 'Gmail', logo: { kind: 'simple-icons', slug: 'gmail', hex: 'EA4335' } },
       { name: 'Google Workspace', logo: { kind: 'simple-icons', slug: 'googleworkspace', hex: '4285F4' } },
@@ -71,7 +75,7 @@ export const toolStack: ToolGroup[] = [
     ],
   },
   {
-    title: 'Development &amp; Integrations',
+    title: 'Development & Integrations',
     tools: [
       { name: 'REST APIs', logo: { kind: 'custom', id: 'rest-apis' } },
       { name: 'Webhooks', logo: { kind: 'custom', id: 'webhooks' } },
@@ -81,7 +85,7 @@ export const toolStack: ToolGroup[] = [
     ],
   },
   {
-    title: 'Analytics &amp; Process Design',
+    title: 'Analytics & Process Design',
     tools: [
       { name: 'Looker Studio', logo: { kind: 'simple-icons', slug: 'looker', hex: '4285F4' } },
       { name: 'Miro', logo: { kind: 'simple-icons', slug: 'miro', hex: 'FFD02F' } },
@@ -115,13 +119,29 @@ function flatten(): ToolStub[] {
 
 export const tools = flatten()
 
-/** Flat list of ToolEntry entries for the homepage marquee. */
-export const allTools: ToolEntry[] = toolStack.flatMap((g) => g.tools)
+/**
+ * Display names for the technology ids used in the projects.ts tool lists.
+ * Cards render these as plain text (3-5 technologies per card).
+ */
+export const TOOL_DISPLAY_NAMES: Record<string, string> = {
+  n8n: 'n8n',
+  tally: 'Tally',
+  airtable: 'Airtable',
+  gmail: 'Gmail',
+  make: 'Make',
+  klaviyo: 'Klaviyo',
+  supabase: 'Supabase',
+  serper: 'Serper',
+  gemini: 'Gemini',
+  javascript: 'JavaScript',
+  react: 'React',
+  llm: 'LLM integration',
+  webhooks: 'Webhooks',
+  postgresql: 'PostgreSQL',
+}
 
-export const toolCategories = toolStack.map((g, i) => ({
-  id: g.title.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-  title: g.title,
-  order: i,
-}))
+export function toolDisplayName(id: string): string {
+  return TOOL_DISPLAY_NAMES[id] ?? id
+}
 
 export default toolStack

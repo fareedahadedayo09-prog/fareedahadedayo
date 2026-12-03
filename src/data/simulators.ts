@@ -97,12 +97,12 @@ export function simulateReturns(input: Record<string, unknown>): SimulationResul
 /* BrightSun: the warm classification is an explicitly selected example from
  * the supplied evidence, not a fabricated keyword classifier or AI model. */
 export const LEAD_SCENARIOS: Scenario[] = [
-  { id: 'lead-intake', title: 'Website enquiry', description: 'A lead submits the company website form.', input: { example: 'Website enquiry', intake: 'Embedded Airtable form', enquiry: 'Solar installation enquiry' } },
+  { id: 'lead-intake', title: 'Website enquiry', description: 'A lead submits the web enquiry form.', input: { example: 'Website enquiry', intake: 'Web form into Airtable', enquiry: 'Solar installation enquiry' } },
   { id: 'lead-warm', title: 'Warm lead example', description: 'Show the warm-lead acknowledgement and staff alert from the case-study evidence.', input: { example: 'Warm lead', classification: 'Warm, selected example', follow_up: 'Staff monitor and follow up' } },
   { id: 'lead-clarification', title: 'Clarification requested', description: 'A response asks the lead to clarify information in the enquiry.', input: { example: 'Clarification', enquiry: 'Electricity cost needs clarification' } },
 ]
 export function simulateLead(input: Record<string, unknown>): SimulationResult {
-  const checks = [check('intake', 'Enquiry received', 'The case study describes an Airtable form embedded on the company website and connected to an Airtable base.')]
+  const checks = [check('intake', 'Enquiry received', 'The use case captures enquiries through a web form into a connected Airtable base.')]
   if (input.example === 'Warm lead') {
     checks.push(check('qualification', 'Warm classification', 'Warm is selected for this example; scoring criteria are not calculated here.'))
     checks.push(check('response', 'Customer response', 'The supplied staff alert states that a personalised AI response was sent.'))

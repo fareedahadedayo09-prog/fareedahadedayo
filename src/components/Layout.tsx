@@ -99,6 +99,10 @@ function Header() {
           </nav>
 
           <div className="nav__cta">
+            <a className="nav__ext" href={site.contact.github.href} target="_blank" rel="noreferrer">GitHub</a>
+            {site.contact.resume.href ? (
+              <a className="nav__ext" href={site.contact.resume.href} target="_blank" rel="noreferrer">Resume</a>
+            ) : null}
             {cta.external ? (
               <a
                 className="btn btn--primary btn--small nav-cta-btn"
@@ -171,6 +175,16 @@ function Header() {
                 )
               })}
             </ul>
+            <div className="mobile-nav__extra">
+              <a href={site.contact.github.href} target="_blank" rel="noreferrer" onClick={closeMenu}>
+                GitHub
+              </a>
+              {site.contact.resume.href ? (
+                <a href={site.contact.resume.href} target="_blank" rel="noreferrer" onClick={closeMenu}>
+                  Resume
+                </a>
+              ) : null}
+            </div>
             <div className="mobile-nav__cta">
               {cta.external ? (
                 <a
@@ -247,19 +261,31 @@ function Footer() {
                     LinkedIn
                   </a>
                 ) : null}
+                {contact.github.href ? (
+                  <a className="link-arrow" href={contact.github.href} target="_blank" rel="noreferrer">
+                    GitHub
+                  </a>
+                ) : null}
+                {contact.resume.href ? (
+                  <a className="link-arrow" href={contact.resume.href} target="_blank" rel="noreferrer">
+                    Resume
+                  </a>
+                ) : null}
               </div>
             </div>
 
             <div className="stack-sm">
               <span className="eyebrow">Explore</span>
               <div className="stack-sm">
-                <HashLink to="/#services" className="faint">Services</HashLink>
                 <Link to="/projects" className="faint">Projects</Link>
-                <HashLink to="/#process" className="faint">Process</HashLink>
+                <HashLink to="/#capabilities" className="faint">Capabilities</HashLink>
+                <HashLink to="/#how-i-work" className="faint">How I Work</HashLink>
                 <HashLink to="/#about" className="faint">About</HashLink>
                 <HashLink to="/#contact" className="faint">Contact</HashLink>
                 <Link to="/tools" className="faint">Tools</Link>
-                <Link to="/simulators" className="faint">Lab</Link>
+                <Link to="/simulators" className="faint">Simulators</Link>
+                <Link to="/calculator" className="faint">Calculator</Link>
+                <Link to="/principles" className="faint">Principles</Link>
               </div>
             </div>
           </div>

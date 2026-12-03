@@ -1,5 +1,10 @@
 /**
  * Content blocks. Kept short and plain. Paragraphs max two sentences.
+ *
+ * `methodology` drives the homepage "How I work" steps.
+ * `about` drives the homepage About section.
+ * `documentationRules`, `privacyPrinciples` and `privacyFooter` drive the
+ * /principles page.
  */
 
 export type MethodStep = { n: number; title: string; body: string }
@@ -32,28 +37,30 @@ export const methodology: MethodStep[] = [
   },
 ]
 
-export const capabilities = [
-  { title: 'Practical AI, not gimmicks', body: 'Use AI for tasks such as extraction and classification where it adds value, with checks suited to the workflow.' },
-  { title: 'Clear handoffs', body: 'Design a clear route for cases that need a person, with the context they need to make a decision.' },
-  { title: 'Connected tools', body: 'Assess how existing tools can connect so information can move between them without repeated entry.' },
-]
-
 /** About section */
 export const about = {
   eyebrow: 'About',
   lead:
-    'I am Fareedah Adedayo, a self-taught AI workflow automation builder and law student based in Abuja, Nigeria.',
+    'I am Fareedah Adedayo, a self-taught AI automation engineer and law student based in Abuja, Nigeria.',
   paragraphs: [
     'I build practical systems that help small e-commerce and service businesses handle repetitive work more reliably.',
     'My legal training, and my time mentoring in STEM and working with robotics, shaped how I think: clear rules, and clear points where a human steps in.',
   ],
   facts: [
-    { label: 'Role', value: 'AI Workflow Automation Builder' },
+    { label: 'Role', value: 'AI Automation Engineer' },
     { label: 'Approach', value: 'Understand, diagnose, design, build, validate' },
     { label: 'Focus', value: 'E-commerce operations, customer workflows, lead management' },
     { label: 'Location', value: 'Abuja, Nigeria · Remote work' },
   ],
 }
+
+/** Documentation standard, shown on /principles. */
+export const documentationRules = [
+  'Built, stated as built.',
+  'Tested, with the test scenario.',
+  'Designed only, labelled as designed.',
+  'Limitations beside the results.',
+]
 
 export const privacyPrinciples = [
   {
@@ -84,41 +91,3 @@ export const privacyPrinciples = [
 
 export const privacyFooter =
   'These are working principles applied to each implementation. They are engineering responsibilities assessed per project, not legal guarantees.'
-
-export type FaqItem = { q: string; a: string }
-
-/** FAQ: every answer two sentences max. */
-export const faq: FaqItem[] = [
-  {
-    q: 'What kinds of business processes can you automate?',
-    a: 'I focus on workflows that are repetitive, rule-shaped and currently done by hand, like order checks, enquiry triage, returns handling, lead qualification and lifecycle follow-up. The best next step is to describe your process to me, and I will tell you frankly whether automation is the right answer.',
-  },
-  {
-    q: 'Do I need technical knowledge to work with you?',
-    a: 'No. I talk about the operational problem first, and translate between the business goal and the implementation. You will not be asked to learn APIs, webhooks or workflow platforms.',
-  },
-  {
-    q: 'Can you work with the tools my business already uses?',
-    a: 'In most cases yes. The integrations I build use common form, database, email and storefront tools. If you use a specialised tool, I will assess whether it has a workable API or webhook interface before proposing anything.',
-  },
-  {
-    q: 'Do you build AI-powered customer support systems?',
-    a: 'I build AI-assisted workflows where AI adds practical value, such as classifying enquiries or extracting fields. I design checks and human review for sensitive cases rather than relying on AI alone.',
-  },
-  {
-    q: 'How do you decide whether a process should be automated?',
-    a: 'I automate tasks that repeat often, follow clear rules, and are low risk if one goes wrong. If a process needs judgement or rarely happens, I will tell you it is not worth automating.',
-  },
-  {
-    q: 'Will a human still be involved when necessary?',
-    a: 'Yes. I design workflows with human review for unusual, conflicting or sensitive cases, and document how each handoff works.',
-  },
-  {
-    q: 'How does a project begin?',
-    a: 'With a short conversation about how your process works today. I then map the friction points and recommend whether automation is the right next step.',
-  },
-  {
-    q: 'Can I discuss an idea even if I am unsure what needs automating?',
-    a: 'Absolutely. Many useful engagements start with a vague sense that something is slower or more error-prone than it should be. I would rather tell you automation is not the right answer than sell you something you do not need.',
-  },
-]

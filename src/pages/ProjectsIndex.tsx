@@ -4,18 +4,18 @@ import { ProjectCard } from '../components/ProjectCard'
 import { ArrowRight } from '../components/Icons'
 import {
   FILTER_CATEGORIES,
-  STATUS_FILTERS,
   projects,
   type ProjectCategory,
-  type StatusKey,
 } from '../data/projects'
 
-type StatusFilter = StatusKey | 'all'
-
+/**
+ * Project library. Search, category and tool filters.
+ * No status filters and no status-convention notice: honest status is a plain
+ * sentence inside each case study.
+ */
 export function ProjectsIndex() {
   const [search, setSearch] = useState('')
   const [cat, setCat] = useState<ProjectCategory | 'all'>('all')
-  const [status, setStatus] = useState<StatusFilter>('all')
   const [toolFilter, setToolFilter] = useState<string>('all')
 
   const allTools = useMemo(() => {
@@ -28,7 +28,6 @@ export function ProjectsIndex() {
     const q = search.trim().toLowerCase()
     return projects.filter((p) => {
       if (cat !== 'all' && !p.categories.includes(cat)) return false
-      if (status !== 'all' && p.status !== status) return false
       if (toolFilter !== 'all' && !p.tools.includes(toolFilter)) return false
       if (!q) return true
       return (
@@ -39,7 +38,7 @@ export function ProjectsIndex() {
         p.tools.some((t) => t.toLowerCase().includes(q))
       )
     })
-  }, [search, cat, status, toolFilter])
+  }, [search, cat, toolFilter])
 
   return (
     <>
@@ -52,10 +51,10 @@ export function ProjectsIndex() {
             </Link>
             <span className="eyebrow">Project library</span>
             <h1 className="cs-hero__title">Systems you can inspect, not just read about</h1>
-            <p className="lede" style={{ marginTop: '0.4rem' }}>
-              Every project below is a real build or working prototype with a case study that starts in
-              plain business language and opens up into technical detail, decision rules, testing evidence
-              and honest limitations. Search, filter by category, status, or tool.
+            <p className="lede" style={{ marginTop: '0.4rem', maxWidth: '72ch' }}>
+              Each project has a case study that starts in plain business language and opens into the
+              technical detail: architecture, workflow, integrations, decision rules, testing evidence
+              and honest limitations. Search, or filter by category or tool.
             </p>
           </div>
 
@@ -82,29 +81,6 @@ export function ProjectsIndex() {
                   aria-selected={cat === f.id}
                   className={`filter-bar__btn ${cat === f.id ? 'is-active' : ''}`}
                   onClick={() => setCat(f.id)}
-                >
-                  {f.label}
-                </button>
-              ))}
-            </div>
-            <div className="filter-bar" role="tablist" aria-label="Filter projects by status">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={status === 'all'}
-                className={`filter-bar__btn ${status === 'all' ? 'is-active' : ''}`}
-                onClick={() => setStatus('all')}
-              >
-                All statuses
-              </button>
-              {STATUS_FILTERS.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={status === f.id}
-                  className={`filter-bar__btn ${status === f.id ? 'is-active' : ''}`}
-                  onClick={() => setStatus(f.id as StatusFilter)}
                 >
                   {f.label}
                 </button>
@@ -155,14 +131,6 @@ export function ProjectsIndex() {
               <p>No projects match those filters.</p>
             </div>
           )}
-
-          <div className="notice" style={{ marginTop: '1.8rem' }}>
-            <strong>Status conventions.</strong> Every project's status is labelled up front. <em>Completed</em>{' '}
-            means the core path is built and has been run against a test set. <em>In progress / prototype</em>{' '}
-            means a working demonstration that is not connected to live data or real customer-facing
-            channels. <em>Planned</em> means designed but not yet built. No project on this page is
-            presented as deployed to production unless I can point at the deployment.
-          </div>
         </div>
       </section>
     </>

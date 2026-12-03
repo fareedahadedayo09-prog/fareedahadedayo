@@ -60,7 +60,7 @@ export function Simulator({ simulatorId }: { simulatorId: SimulatorId }) {
           <h3 style={{ fontSize: '1.1rem', margin: 0 }}>{def.title}</h3>
           <p className="muted" style={{ fontSize: '0.84rem', margin: 0 }}>{def.subtitle}</p>
         </div>
-        <span className="badge badge--illustrative badge--dot">Simulation only · no live systems</span>
+        <span className="tag simulator__notice">Simulation only · no live systems</span>
       </div>
 
       <div className="simulator__body">

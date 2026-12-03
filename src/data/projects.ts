@@ -19,7 +19,6 @@
  * ──────────────────────────────────────────────────────────────────────────
  */
 
-export type SectionStatus = 'verified' | 'partial' | 'planned' | 'not-started'
 export type StatusKey = 'done' | 'progress' | 'planned'
 export type ProjectCategory =
   | 'ecommerce-ops'
@@ -59,6 +58,14 @@ export type Project = {
   cardTitle?: string
   /** One-line business description (card + case-study intro). */
   tagline: string
+  /** Short card copy: the business problem and what the system does. */
+  cardProblem?: string
+  cardSolution?: string
+  /** Business-layer closing: what an owner can take from the system. */
+  businessTakeaway?: string
+  /** Plain-language honesty note at the top of the case study.
+   *  Replaces the old status badges and verification chips. */
+  statusNote?: string
   status: StatusKey
   statusLabel: string
   statusDetail: string
@@ -113,9 +120,13 @@ export const PROJECT_CATEGORY_LABELS: Record<ProjectCategory | 'all', string> = 
   'ai-data': 'AI & data processing',
 }
 
+// Plain, honest labels. The redesign removed status badges from every card and
+// case study; these remain only because `statusLabel` is part of the data model.
+// Each project also carries `statusNote` / `statusDetail` prose that says the
+// same thing in full sentences.
 export const STATUS_LABELS: Record<StatusKey, string> = {
-  done: 'Completed · tested',
-  progress: 'Working prototype',
+  done: 'Built',
+  progress: 'Ongoing prototype',
   planned: 'Designed · not built',
 }
 
@@ -125,13 +136,6 @@ export const STATUS_DETAIL_DEFAULT: Record<StatusKey, string> = {
   progress:
     'A working prototype that demonstrates the architecture. Not connected to live data or customer-facing channels.',
   planned: 'Design documented; nothing implemented yet.',
-}
-
-export const SECTION_STATUS_LABEL: Record<SectionStatus, string> = {
-  verified: 'Verified',
-  partial: 'Partial',
-  planned: 'Designed',
-  'not-started': 'Not started',
 }
 
 export const projects: Project[] = [
@@ -145,8 +149,17 @@ export const projects: Project[] = [
       'Routine cash-on-delivery confirmations by email, with staff follow-up for high-value orders and exceptions.',
     status: 'done',
     statusLabel: STATUS_LABELS.done,
-    statusDetail: 'Built and tested, but not currently running. Duplicate detection has been tested; detailed test coverage for individual paths is not yet documented here.',
-    tools: ['n8n', 'tally', 'airtable', 'gmail'],
+    // [CONFIRM] 'tally' removed from tools: the repo README describes intake as
+    // an HTTP webhook "designed to accept a form/Tally-style payload". Add it
+    // back only if the owner confirms a Tally form is connected (open item 2).
+    statusDetail: 'A demonstration built with sample orders, not a live system.',
+    statusNote: 'A demonstration built with sample orders, not a live system. Duplicate detection was tested with test orders, and the other paths are documented as built or designed. No measured business results are available yet.',
+    cardProblem: 'Every cash-on-delivery order needed a confirmation call, and staff had no easy way to see which orders were high-value, duplicated or risky.',
+    cardSolution: 'A demonstration workflow that emails customers to confirm or cancel, records availability in Airtable, sends reminders, and flags high-value orders for a staff call.',
+    businessTakeaway: 'Routine confirmations do not need a person on every call. The exceptions and the high-value orders do. That is the line this demonstration draws.',
+    tools: ['n8n', 'airtable', 'gmail'],
+    // Workflow export, tracked in the repo root (referenced by projects/cod-order-confirmation/README.md).
+    repoUrl: 'https://github.com/fareedahadedayo09-prog/fareedahadedayo/blob/main/COD_Order_Confirmation_Availability_v2.json',
     timeline: 'Personal build',
     categories: ['ecommerce-ops', 'customer-experience'],
     heroVisual: { image: '/screenshots/cod-order-confirmation-workflow.png', caption: 'Cash-on-delivery order confirmation workflow overview' },
@@ -222,7 +235,7 @@ export const projects: Project[] = [
         { text: 'High-value orders are flagged for staff follow-up. Detailed test coverage is not documented here.', state: 'partial' },
       ],
       disclaimer:
-        'The system has been built and tested but is not currently running. No measured business results are available yet, and individual test scenarios are not fully documented here.',
+        'A demonstration built with sample orders. It is not connected to a live store, no real customer orders were processed, and no measured business results are available yet.',
     },
     technical: {
       summary:
@@ -259,9 +272,17 @@ export const projects: Project[] = [
       'Consistent policy evaluation for return requests, with explicit human escalation.',
     status: 'done',
     statusLabel: STATUS_LABELS.done,
-    statusDetail: STATUS_DETAIL_DEFAULT.done,
-    tools: ['n8n', 'tally', 'airtable'],
-    timeline: 'Completed build',
+    // [CONFIRM] 'tally' removed from tools and intake wording: the repo README
+    // describes an Airtable-trigger intake. Confirm before re-adding 'tally'.
+    statusDetail: 'A prototype. The validation and policy-evaluation paths are built and walkthrough-tested; conflict detection is designed but not built, and the escalation queue is not connected.',
+    statusNote: 'A prototype. The validation and policy-evaluation paths are built and walkthrough-tested; conflict detection is designed but not built, and the human escalation queue is not connected.',
+    cardProblem: 'Return requests were handled one message at a time, so similar requests got different answers, exceptions left no record and conflicting instructions were resolved ad hoc.',
+    cardSolution: 'A prototype pipeline that validates return requests, applies policy rules in a fixed order, records the rule behind every decision and escalates uncertain cases to a person.',
+    businessTakeaway: 'Consistent answers come from written rules, not memory. People still decide the cases that matter, with the reason recorded.',
+    tools: ['n8n', 'airtable', 'gmail'],
+    // Workflow export, tracked in the repo root (referenced by projects/returns-refund-handler/README.md).
+    repoUrl: 'https://github.com/fareedahadedayo09-prog/fareedahadedayo/blob/main/Returns_and_Refund_Handler_demo-2.json',
+    timeline: 'Prototype',
     categories: ['ecommerce-ops', 'customer-experience'],
     heroVisual: { image: '/screenshots/returns-refund-handler-workflow.png', caption: 'Returns and refund handler workflow overview' },
     hasSimulator: true,
@@ -292,7 +313,7 @@ export const projects: Project[] = [
       ],
     },
     workflow: [
-      { id: 'trigger', label: 'Trigger', title: 'Return request', detail: 'Tally form or message.', tone: 'trigger' },
+      { id: 'trigger', label: 'Trigger', title: 'Return request', detail: 'Intake form or message.', tone: 'trigger' },
       { id: 'validate', label: 'Step 1', title: 'Validate', detail: 'Required fields present.', tone: 'default' },
       { id: 'policy', label: 'Step 2', title: 'Evaluate policy', detail: 'Apply rules in order.', tone: 'decision' },
       { id: 'conflict', label: 'Step 3', title: 'Conflict detection', detail: 'Self-contradictions (designed, not yet built).', tone: 'decision' },
@@ -316,7 +337,7 @@ export const projects: Project[] = [
       summary:
         'Staged n8n pipeline with policy evaluation after validation; conflict detection is designed but not yet built. Every stage writes a structured record; the human-escalation branch is a first-class output, not a catch-all.',
       dataFlow: [
-        'Return request captured via Tally webhook.',
+        'Return request captured via the intake form or an Airtable record.',
         'Validation node checks required fields (order reference, item, reason).',
         'Policy-rules node applies rules in a fixed sequence (window, item type, condition, reason).',
         'Conflict-detection node flags contradictory selections (designed, not built).',
@@ -368,9 +389,17 @@ export const projects: Project[] = [
       'Structuring and classifying incoming enquiries so follow-up decisions are consistent and auditable.',
     status: 'done',
     statusLabel: STATUS_LABELS.done,
-    statusDetail: 'Connected to an Airtable base, with an Airtable form embedded on the company website. Detailed path-by-path test coverage is being confirmed.',
+    // [CONFIRM] BrightSun is treated as a solar lead-qualification use case:
+    // no real company relationship is claimed (open item 3: categories
+    // Hot / Warm / Cold / Not a fit confirmed by the owner).
+    statusDetail: 'A solar lead-qualification use case, demonstrated with test enquiries. The workflow is built; detailed path-by-path test coverage is still being confirmed.',
+    statusNote: 'A solar lead-qualification use case, demonstrated with test enquiries. The workflow is built, including the acknowledgement and warm-lead alerts shown in the evidence. Detailed path-by-path test coverage is still being confirmed.',
+    cardProblem: 'Solar enquiries arrive with very different intent. Triaging them from memory means hot leads can go cold, and routing decisions leave no record.',
+    cardSolution: 'A lead-qualification workflow that captures web-form enquiries in Airtable, classifies each lead as Hot, Warm, Cold or Not a fit from the supplied evidence, and notifies staff with a suggested next action.',
+    businessTakeaway: 'Written qualification criteria make follow-up consistent, and treating missing information as unknown protects leads that simply did not share every detail.',
+    repoUrl: 'https://github.com/fareedahadedayo09-prog/fareedahadedayo/blob/main/BrightSun_Solar_Lead_System.json',
     tools: ['n8n', 'airtable'],
-    timeline: 'Completed build',
+    timeline: 'Use-case prototype',
     categories: ['lead-management', 'ai-data'],
     heroVisual: { image: '/screenshots/ai-lead-qualification-workflow.png', caption: 'BrightSun Solar AI lead qualification workflow overview' },
     hasSimulator: true,
@@ -415,9 +444,9 @@ export const projects: Project[] = [
     },
     solution: {
       summary:
-        'An Airtable form embedded on the company website captures enquiries in a connected Airtable base. The n8n workflow supports lead qualification and routing.',
+        'Enquiries arrive through a web form into a connected Airtable base. The n8n workflow qualifies and routes each lead so the sales team knows the next action.',
       automated: [
-        'Enquiry intake through the embedded Airtable form.',
+        'Enquiry intake through the web form.',
         'Lead information captured in the connected Airtable base.',
         'Workflow support for qualification and routing.',
       ],
@@ -426,31 +455,35 @@ export const projects: Project[] = [
       ],
     },
     workflow: [
-      { id: 'trigger', label: 'Trigger', title: 'Enquiry arrives', detail: 'Airtable form embedded on the company website.', tone: 'trigger' },
+      { id: 'trigger', label: 'Trigger', title: 'Enquiry arrives', detail: 'A visitor submits the web enquiry form.', tone: 'trigger' },
       { id: 'record', label: 'Record', title: 'Capture the lead', detail: 'The form is connected to an Airtable base.', tone: 'record' },
       { id: 'qualify', label: 'Decision', title: 'Qualify and route', detail: 'The n8n workflow supports lead qualification and routing.', tone: 'decision' },
       { id: 'followup', label: 'Handoff', title: 'Follow up', detail: 'The team can use the recorded lead information.', tone: 'escalation' },
     ],
     result: {
       summary:
-        'The system is connected to an Airtable base and the company website uses an embedded Airtable form. Detailed test coverage for individual paths is being confirmed.',
+        'The workflow is built and has been exercised with test leads, including the acknowledgement email and warm-lead alert shown in the evidence. Detailed path-by-path coverage is still being confirmed.',
       points: [],
       disclaimer:
         'No measured business results are available yet.',
     },
     technical: {
       summary:
-        'The lead system uses n8n and an Airtable base, with an Airtable form embedded on the company website.',
+        'n8n plus an Airtable base. Enquiries arrive through a web form; the workflow normalises the lead, checks for duplicates, qualifies against the supplied evidence and notifies staff.',
       dataFlow: [
-        'A visitor submits the embedded Airtable form.',
+        'A visitor submits the web enquiry form.',
         'Lead information is captured in the connected Airtable base.',
-        'The n8n workflow supports qualification and routing.',
+        'The n8n workflow qualifies the lead and routes it for follow-up.',
+      ],
+      decisionLogic: [
+        'Leads are classified as Hot, Warm, Cold or Not a fit using only the information supplied in the enquiry.',
+        'A duplicate check runs before qualification, so a repeat enquiry updates the existing record.',
       ],
       testing: [
         'Detailed path-by-path test coverage is being confirmed.',
       ],
       limitations: [
-        'The details of any direct-message or Claude extraction path are being confirmed.',
+        'Classification quality depends on the details supplied in the enquiry; missing information is treated as unknown, not as a poor fit.',
         'Measured business results are not yet available.',
       ],
     },
@@ -467,6 +500,12 @@ export const projects: Project[] = [
     statusLabel: 'Working prototype',
     statusDetail:
       'A technical-assessment prototype with Serper discovery, website enrichment, source-checked Gemini extraction, deterministic qualification and Airtable write-back. Discovery, deduplication, extraction, qualification and persistence were all exercised across runs; per-lead counts and business results are not published, and no production deployment is claimed.',
+    // [CONFIRM] Who was the technical assessment submitted to? (open item 6).
+    // Until confirmed, the assessment is described as independent and unnamed.
+    statusNote: 'An independent technical assessment prototype, built with demonstration research criteria. It has been run end to end; there is no production deployment and no measured sales or conversion outcomes.',
+    cardProblem: 'Finding independent skincare retailers meant repeated searches, manual website checks and copying business details into a prospect list by hand.',
+    cardSolution: 'A prototype pipeline that discovers retailers through search, checks their own websites for evidence, extracts structured fields with Gemini, applies deterministic qualification rules and writes the results to Airtable.',
+    businessTakeaway: 'A search result is not proof of fit. Evidence from the business\'s own website, checked by rules a person can audit, turns a prospect list into a defensible one.',
     tools: ['n8n', 'serper', 'gemini', 'javascript', 'airtable'],
     repoUrl: 'https://github.com/fareedahadedayo09-prog/fareedahadedayo/tree/main/projects/skincare-retailer-lead-generation',
     timeline: 'Independent technical assessment',
@@ -526,7 +565,7 @@ export const projects: Project[] = [
         { text: 'Deterministic qualification produced all three outcomes — Qualified, Needs Review and Rejected — from the same ruleset.', state: 'verified' },
       ],
       disclaimer:
-        'This is an independent prototype built with demonstration research criteria. It is not a production prospecting service, has not processed client data and has no measured sales or conversion outcomes.',
+        'This is an independent prototype built with demonstration research criteria. It is not a production prospecting service, it works only from public website information, and it has no measured sales or conversion outcomes.',
     },
     technical: {
       summary:
@@ -578,7 +617,7 @@ export const projects: Project[] = [
         'Website fetching is limited to the homepage and up to four candidate pages; some sites may block automated requests or expose content through JavaScript.',
         'The scheduled trigger is disabled; the workflow is run manually.',
         'No outreach messages are sent and no CRM campaign is created.',
-        'No production deployment, client results or business-performance metrics are claimed.',
+        'No production deployment and no measured business results are claimed.',
       ],
       examplePayload: `{
   "company_name": "Example Skincare Retailer",
@@ -623,7 +662,13 @@ export const projects: Project[] = [
     statusLabel: 'In Progress',
     statusDetail:
       'Ongoing project. The storefront and Lumi assistant are live as a demo; the Make.com, Supabase, Airtable and Klaviyo automation is a prototype still being tested and reviewed. No recovered orders, conversion gains or customer results are claimed.',
-    tools: ['react', 'make', 'supabase', 'airtable', 'klaviyo', 'llm', 'webhooks'],
+    // [CONFIRM] 'react' removed from tools: the live demo serves static .html
+    // pages (products.html, faq.html), so the React claim is unverified (D5).
+    statusNote: 'An ongoing project and a fictional brand. The storefront and assistant run as a public demo; the automation is a prototype still being tested and reviewed. No recovered orders or conversion results are claimed.',
+    cardProblem: 'Follow-up after an abandoned cart depends on someone noticing, and the same product questions get answered from memory, so replies vary and timing is late.',
+    cardSolution: 'A fictional skincare storefront with an AI shopping assistant, connected to a prototype lifecycle engine that stages reminders with consent and suppression checks instead of sending them blind.',
+    businessTakeaway: 'Follow-up works only when consent, timing and suppression are decided before a message is prepared. The rules stay deterministic, and ambiguous cases go to a person.',
+    tools: ['make', 'supabase', 'airtable', 'klaviyo', 'llm', 'webhooks'],
     timeline: 'Ongoing project',
     categories: ['ecommerce-ops', 'customer-experience', 'ai-data'],
     heroVisual: {
@@ -735,13 +780,6 @@ export const FILTER_CATEGORIES: Array<{ id: ProjectCategory | 'all'; label: stri
   { id: 'customer-experience', label: PROJECT_CATEGORY_LABELS['customer-experience'] },
   { id: 'lead-management', label: PROJECT_CATEGORY_LABELS['lead-management'] },
   { id: 'ai-data', label: PROJECT_CATEGORY_LABELS['ai-data'] },
-]
-
-export const STATUS_FILTERS: Array<{ id: StatusKey | 'all'; label: string }> = [
-  { id: 'all', label: 'Any status' },
-  { id: 'done', label: STATUS_LABELS.done },
-  { id: 'progress', label: STATUS_LABELS.progress },
-  { id: 'planned', label: STATUS_LABELS.planned },
 ]
 
 export function getProject(slug: string): Project | undefined {

@@ -24,13 +24,10 @@
 
 export const GLOWLAB_DEMO_URL = 'https://glow-lab-puce.vercel.app/'
 
-/** Label shown on every status surface for this project. */
-export const GLOWLAB_STATUS_LABEL = 'In Progress'
-
 export type BuildState = 'shipped' | 'in-progress' | 'review' | 'planned'
 
 export const BUILD_STATE_LABEL: Record<BuildState, string> = {
-  shipped: 'Visible in the live demo',
+  shipped: 'Visible in the demo',
   'in-progress': 'Still being built',
   review: 'Needs review',
   planned: 'Planned · not connected yet',
@@ -395,7 +392,7 @@ export const GLOWLAB_VERIFIED_ON = '13 November 2026'
 export const GLOWLAB_TESTS: TestCheck[] = [
   {
     area: 'Storefront pages',
-    method: 'Opened the live demo and followed the navigation: Home, Products, About, FAQ, Contact, Cart and checkout.',
+      method: 'Opened the demo storefront and followed the navigation: Home, Products, About, FAQ, Contact, Cart and checkout.',
     result: 'All pages loaded. The catalogue showed 12 products across six categories.',
     state: 'verified',
   },
@@ -456,7 +453,9 @@ export const GLOWLAB_PROGRESS: { title: string; caption: string; items: Progress
     title: 'Implemented',
     caption: 'Built and visible',
     items: [
-      { title: 'React storefront', state: 'done', note: 'Catalogue, product views, cart and demo checkout are live on Vercel.' },
+      // [CONFIRM] The deployed demo serves static .html pages; the "React"
+      // framing was removed until the owner confirms the storefront stack.
+      { title: 'Storefront', state: 'done', note: 'Catalogue, product views, cart and demo checkout are deployed on Vercel as a demo.' },
       { title: 'Demo checkout flow', state: 'done', note: 'Order summary, simulated payment notice and confirmation step.' },
       { title: 'Policy and FAQ content', state: 'done', note: 'Shipping, payment, returns and privacy answers, plus demo-payment wording at checkout.' },
       { title: 'Lumi chat interface', state: 'done', note: 'Panel, starter prompts and disclaimers are in place.' },

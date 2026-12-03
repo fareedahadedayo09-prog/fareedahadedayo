@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, AlertIcon, CheckIcon } from '../components/Icons'
-import { StatusBadge } from '../components/StatusBadge'
 import { ProjectCard } from '../components/ProjectCard'
 import { LiveDemoPreview } from '../components/GlowLabLiveDemo'
 import { GlowLabArchitecture } from '../components/GlowLabArchitecture'
@@ -17,14 +16,13 @@ import {
   GLOWLAB_SCOPE_NOTE,
   GLOWLAB_SOLUTION,
   GLOWLAB_STACK,
-  GLOWLAB_STATUS_LABEL,
   GLOWLAB_TESTS,
   GLOWLAB_VERIFIED_ON,
 } from '../data/glowlab'
 
 const SECTIONS = [
   { id: 'overview', label: 'Overview' },
-  { id: 'preview', label: 'Live demo' },
+  { id: 'preview', label: 'Demo' },
   { id: 'problem', label: 'The problem' },
   { id: 'solution', label: 'The solution' },
   { id: 'architecture', label: 'Architecture' },
@@ -35,11 +33,11 @@ const SECTIONS = [
   { id: 'next', label: 'Next steps' },
 ]
 
-const TEST_STATE_COPY: Record<string, { label: string; className: string }> = {
-  verified: { label: 'Checked', className: 'badge--done' },
-  observed: { label: 'Observed issue', className: 'badge--progress' },
-  unverified: { label: 'Not reproduced here', className: 'badge--planned' },
-  planned: { label: 'Not built yet', className: 'badge--planned' },
+const TEST_STATE_COPY: Record<string, string> = {
+  verified: 'Checked',
+  observed: 'Observed issue',
+  unverified: 'Not reproduced here',
+  planned: 'Not built yet',
 }
 
 /**
@@ -76,9 +74,9 @@ export function GlowLabCaseStudy() {
             </Link>
 
             <div className="cluster" style={{ gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
-              <StatusBadge tone="progress" label={GLOWLAB_STATUS_LABEL} />
-              <span className="badge badge--illustrative">E-commerce automation</span>
-              <span className="badge badge--illustrative">AI-assisted</span>
+              <span className="tag">Ongoing project</span>
+              <span className="tag">E-commerce automation</span>
+              <span className="tag">AI-assisted</span>
             </div>
 
             <h1 className="cs-hero__title">GlowLab — AI-Assisted E-commerce Platform</h1>
@@ -93,20 +91,13 @@ export function GlowLabCaseStudy() {
               ))}
             </div>
 
-            <div className="gl-status" style={{ marginTop: '1.1rem' }}>
-              <div className="gl-status__head">
-                <span className="gl-status__dot" aria-hidden="true" />
-                <strong>Status: In Progress</strong>
-                <span className="gl-status__meta mono">Portfolio update complete · project ongoing</span>
-              </div>
-              <p>
-                GlowLab is not finished. The storefront and assistant are live as a demo; the automation is a
-                prototype that is still being tested and reviewed. Nothing on this page reports recovered orders,
-                conversion gains or real customer usage, because none of that has been measured.
-              </p>
-              <div className="gl-status__links">
+            <div className="notice" style={{ marginTop: '1.1rem' }} role="status">
+              <strong>Status: ongoing project.</strong> GlowLab is not finished. The storefront and assistant are live
+              as a demo; the automation is a prototype that is still being tested and reviewed. Nothing on this page
+              reports recovered orders, conversion gains or real customer usage, because none of that has been measured.
+              <div className="gl-status__links" style={{ marginTop: '0.9rem' }}>
                 <a className="btn btn--primary btn--small" href={GLOWLAB_DEMO_URL} target="_blank" rel="noopener noreferrer">
-                  Visit Live Demo
+                  Open the demo storefront
                   <ArrowRight width={14} height={14} />
                 </a>
                 <a className="link-arrow" href="#preview">
@@ -165,12 +156,12 @@ export function GlowLabCaseStudy() {
           {/* ───── Live demo preview (early, after the intro) ───── */}
           <section className="cs-section" id="preview">
             <div className="cs-section__head">
-              <span className="cs-section__num">Live demo</span>
+              <span className="cs-section__num">Demo preview</span>
               <h2 style={{ fontSize: 'clamp(1.4rem, 1.05rem + 1.5vw, 2rem)' }}>The storefront, as it stands today</h2>
             </div>
             <p>
-              GlowLab is deployed and publicly viewable. Because it is still being built, the demo is a snapshot of
-              current work rather than a finished shop.
+              The demo is deployed and publicly viewable. Because the project is still being built, it is a snapshot
+              of current work rather than a finished shop.
             </p>
             <LiveDemoPreview />
 
@@ -312,7 +303,7 @@ export function GlowLabCaseStudy() {
                   <div key={test.area} className="gl-tests__row">
                     <div className="gl-tests__head">
                       <h4>{test.area}</h4>
-                      <span className={`badge ${state.className}`}>{state.label}</span>
+                      <span className="gl-test-state mono">{state}</span>
                     </div>
                     <p className="gl-tests__method">
                       <span className="mono">How</span> {test.method}
@@ -340,7 +331,7 @@ export function GlowLabCaseStudy() {
             </div>
             <p>
               The board below is the honest version of a status panel. Items only move left when the work actually
-              runs, and the project stays <strong style={{ color: 'var(--text)' }}>In Progress</strong> while anything
+              runs, and the project stays <strong style={{ color: 'var(--text)' }}>ongoing</strong> while anything
               remains in the last two columns.
             </p>
             <GlowLabProgress />
@@ -373,7 +364,7 @@ export function GlowLabCaseStudy() {
               <p>{GLOWLAB_SCOPE_NOTE}</p>
               <div className="gl-footer__links">
                 <a className="btn btn--primary btn--small" href={GLOWLAB_DEMO_URL} target="_blank" rel="noopener noreferrer">
-                  Visit Live Demo
+                  Open the demo storefront
                   <ArrowRight width={14} height={14} />
                 </a>
                 <Link to="/projects" className="link-arrow">
