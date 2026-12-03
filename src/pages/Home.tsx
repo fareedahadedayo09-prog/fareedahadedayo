@@ -224,6 +224,7 @@ export function Home() {
                 </h2>
                 <p className="lede" style={{ maxWidth: '52ch' }}>
                   Pick a time that works. We will talk through your process and whether automation fits.
+                  Prefer to write instead? Send me an email any time.
                 </p>
 
                 <ul className="check-list" role="list">
@@ -237,6 +238,13 @@ export function Home() {
                 <p className="faint" style={{ fontSize: '0.84rem', margin: 0, lineHeight: 1.6 }}>
                   Online via Google Meet. No obligation.
                 </p>
+
+                <div className="cluster" style={{ marginTop: '1.2rem' }}>
+                  <a href={site.contact.email.href} className="btn btn--primary">
+                    Email me
+                    <ArrowRight width={15} height={15} />
+                  </a>
+                </div>
 
                 <div className="contact-rows">
                   <a className="contact-row" href={site.contact.email.href}>

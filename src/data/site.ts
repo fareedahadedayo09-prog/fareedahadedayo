@@ -2,13 +2,13 @@
  * Site config.
  *
  * Items marked [CONFIRM] must be resolved before publishing:
- *  - contact.email / ctas.secondary: the brief specifies reedahadedayo@gmail.com
- *    "confirm before publishing". The previous published address was
- *    fareedahadedayo08@gmail.com.
  *  - CALENDLY_URL: keep the "reedahadedayo" handle or change it (open item 5).
  *  - contact.resume: renders only once a real file exists (open item 9: no
  *    resume file has been supplied yet). Drop public/resume.pdf in and set
  *    href to '/resume.pdf' to activate the header and footer links.
+ *
+ * Resolved: the published email is reedahadedayo@gmail.com, confirmed by
+ * the owner on 2026-12-03 (contact.email / ctas.secondary).
  */
 
 export type ContactLink = { label: string; href: string; detail?: string }
@@ -42,7 +42,7 @@ export const site = {
   ],
 
   contact: {
-    // [CONFIRM] Published email (see file header).
+    // Confirmed by the owner (2026-12-03): reedahadedayo@gmail.com.
     email: {
       label: 'Email',
       href: 'mailto:reedahadedayo@gmail.com',
@@ -73,7 +73,7 @@ export const site = {
       detail: 'Free 30-min call',
       external: true,
     } as Cta & { external?: boolean },
-    // [CONFIRM] Published email (see file header).
+    // Confirmed by the owner (2026-12-03).
     secondary: {
       label: 'Send an email',
       href: 'mailto:reedahadedayo@gmail.com',
