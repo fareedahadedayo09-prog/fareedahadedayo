@@ -11,8 +11,28 @@
  * the owner on 2026-12-03 (contact.email / ctas.secondary).
  */
 
-export type ContactLink = { label: string; href: string; detail?: string }
+export type ContactLink = { label: string; href: string; detail?: string; draftHref?: string }
 export type Cta = { label: string; href: string; detail?: string }
+
+// Pre-filled email draft: clicking an email button opens the visitor's mail
+// app with a short structured template already in the body, so enquiries
+// arrive with the useful details instead of one blank line.
+const EMAIL_DRAFT_SUBJECT = 'Process automation enquiry'
+const EMAIL_DRAFT_BODY = [
+  'Hi Fareedah,',
+  '',
+  "The process I'd like to improve:",
+  '- What it does today: ',
+  '- Where it slows us down or causes errors: ',
+  '- Tools we use now: ',
+  '- Timeline (optional): ',
+  '',
+  'Thanks for reading.',
+].join('\n')
+export const EMAIL_DRAFT_HREF =
+  'mailto:reedahadedayo@gmail.com' +
+  `?subject=${encodeURIComponent(EMAIL_DRAFT_SUBJECT)}` +
+  `&body=${encodeURIComponent(EMAIL_DRAFT_BODY)}`
 
 // [CONFIRM] Calendly handle (open item 5).
 export const CALENDLY_URL = 'https://calendly.com/reedahadedayo/30min'
@@ -47,6 +67,7 @@ export const site = {
       label: 'Email',
       href: 'mailto:reedahadedayo@gmail.com',
       detail: 'reedahadedayo@gmail.com',
+      draftHref: EMAIL_DRAFT_HREF,
     } as ContactLink,
     linkedin: {
       label: 'LinkedIn',

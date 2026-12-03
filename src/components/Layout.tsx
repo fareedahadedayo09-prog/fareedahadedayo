@@ -228,6 +228,16 @@ function Footer() {
             </p>
           </div>
 
+          <div style={{ marginBottom: '1.5rem' }}>
+            <a className="btn btn--primary" href={contact.email.draftHref ?? contact.email.href}>
+              Email me
+              <ArrowRight width={15} height={15} />
+            </a>
+            <p className="faint" style={{ fontSize: '0.8rem', margin: '0.55rem 0 0' }}>
+              Opens your email app with a short template to fill in.
+            </p>
+          </div>
+
           <div className="cluster" style={{ gap: '1.4rem', flexWrap: 'wrap', paddingBottom: '2rem' }}>
             <a className="link-arrow" href={contact.email.href}>
               {contact.email.detail ?? contact.email.label}

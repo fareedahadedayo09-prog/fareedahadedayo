@@ -240,7 +240,7 @@ export function Home() {
                 </p>
 
                 <div className="cluster" style={{ marginTop: '1.2rem' }}>
-                  <a href={site.contact.email.href} className="btn btn--primary">
+                  <a href={site.contact.email.draftHref ?? site.contact.email.href} className="btn btn--primary">
                     Email me
                     <ArrowRight width={15} height={15} />
                   </a>
