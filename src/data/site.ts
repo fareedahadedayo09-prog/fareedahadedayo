@@ -25,10 +25,11 @@ export const site = {
   location: 'Abuja, Nigeria · Remote',
   availability: 'Available for remote projects.',
 
-  headline:
-    'I build automation workflows for e-commerce businesses, from order processing and returns to lead generation and customer operations.',
+  headline: 'I build automation for e-commerce operations.',
   heroLead:
-    'I start with the process, not the tool. I map how the work actually happens, design the rules, and build workflows that handle the routine steps — with clear points where a person takes over.',
+    'From order confirmation and returns to lead generation and customer follow-ups, I build workflows that take care of repetitive business processes. I map out how the work happens, define the rules and build systems that know when a person needs to step in.',
+  // Short capability strip under the hero lead.
+  heroTags: ['n8n', 'Make', 'APIs', 'AI workflows'],
 
   // Main navigation. Simulators, Tools and the Calculator stay reachable
   // through the footer, out of the main nav.
@@ -82,7 +83,7 @@ export const site = {
   og: {
     title: 'Fareedah Adedayo, AI Automation Engineer',
     description:
-      'I build automation workflows for e-commerce businesses — order processing, returns, lead generation and customer operations — with clear rules and clear points where a person steps in.',
+      'I build automation for e-commerce operations — workflows for order confirmation, returns, lead generation and customer follow-ups, with clear rules and clear points where a person steps in.',
     image: 'https://fareedahadedayo.vercel.app/og-preview-cream-v1.png',
   },
 }
