@@ -51,11 +51,11 @@ export function ProjectsIndex() {
               Home
             </Link>
             <span className="eyebrow">Project library</span>
-            <h1 className="cs-hero__title">Systems you can inspect, not just read about</h1>
+            <h1 className="cs-hero__title">Explore the workflows behind each project</h1>
             <p className="lede" style={{ marginTop: '0.4rem', maxWidth: '72ch' }}>
-              Each project has a case study that starts in plain business language and opens into the
-              technical detail: architecture, workflow, integrations, decision rules, testing evidence
-              and honest limitations. Search, or filter by category or tool.
+              See what each automation does, how it works and the decisions behind it. Each project
+              includes a visual workflow, a breakdown of the process, the tools used and a closer look
+              at the logic and testing. Browse the projects or filter by category and tool.
             </p>
           </div>
 
