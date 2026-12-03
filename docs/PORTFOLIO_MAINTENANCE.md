@@ -4,8 +4,8 @@ A responsive portfolio for an AI Workflow Automation Builder, focused on practic
 Static, no backend, no paid services, deployable on Vercel's free tier.
 
 Built with React 18, React Router 6, TypeScript and Vite. The production bundle is one JS file
-(~87 kB gzipped) and one CSS file (~5 kB gzipped). No third-party scripts are loaded for icons,
-logos or the calculator.
+(~87 kB gzipped) and one CSS file (~5 kB gzipped). Company logos are loaded from cdn.simpleicons.org, and the
+page loads Calendly and Google Fonts.
 
 ---
 

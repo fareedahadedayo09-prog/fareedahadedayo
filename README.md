@@ -1,6 +1,6 @@
 # Fareedah Adedayo
 
-**AI Automation Engineer | AI Workflow Automation Builder**
+**AI Workflow Automation Builder**
 
 I design and build practical automation systems that help businesses reduce repetitive work, organise operational data, and make better use of AI.
 
@@ -79,7 +79,7 @@ I distinguish between tools used in completed project work and technologies I am
 1. **Understand the operation:** identify the repetitive task, inputs, constraints, and failure points.
 2. **Design the workflow:** map triggers, transformations, decisions, integrations, and human handoffs.
 3. **Build with explicit logic:** use validation and deterministic rules where predictable behaviour matters.
-4. **Test failure paths:** check missing data, duplicates, malformed responses, and integration errors.
+4. **Plan failure paths:** identify missing data, duplicates, malformed responses, and integration errors, and record which ones have been tested.
 5. **Document honestly:** record what works, what remains partial, and what still needs verification.
 
 ---
