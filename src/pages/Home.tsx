@@ -40,6 +40,12 @@ export function Home() {
             <h1 className="hero__headline" style={{ textWrap: 'balance' as any }}>{site.headline}</h1>
             <p className="hero__lead">{site.heroLead}</p>
 
+            <div className="chip-row" style={{ marginTop: '1.1rem' }} aria-label="Tools and focus areas">
+              {site.heroTags.map((tag) => (
+                <span className="tag" key={tag}>{tag}</span>
+              ))}
+            </div>
+
             <div className="hero__actions">
               <Link to="/projects" className="btn btn--primary">
                 Explore my work
