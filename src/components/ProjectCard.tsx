@@ -8,6 +8,11 @@ import { ArrowRight } from './Icons'
  *   business title, business problem, what the system does,
  *   technologies as plain text (3-5), and links to the case study and code.
  *
+ * Two optional additions, rendered only when present in the data:
+ * a live-demo link in the footer, and an expandable "Assessment feedback"
+ * block (mentor assessment of an internship project — labelled as
+ * assessment feedback, never as a testimonial).
+ *
  * No status badges, no category or timeline chips. Honest status lives in
  * plain sentences inside the case study (project.statusNote).
  */
@@ -52,6 +57,24 @@ export function ProjectCard({ project }: { project: Project }) {
 
         <p className="project-card__tech mono">{tech}</p>
 
+        {project.assessmentFeedback ? (
+          <details className="project-card__feedback">
+            <summary className="project-card__feedback-summary">
+              <span className="project-card__label">Assessment feedback</span>
+              <span className="project-card__feedback-toggle" aria-hidden="true">+</span>
+            </summary>
+            <div className="project-card__feedback-body">
+              <blockquote className="assessment-feedback__quote">
+                <p>“{project.assessmentFeedback.quote}”</p>
+              </blockquote>
+              <p className="assessment-feedback__meta">
+                {project.assessmentFeedback.attribution} · Assessment rating:{' '}
+                {project.assessmentFeedback.rating} · {project.assessmentFeedback.date}
+              </p>
+            </div>
+          </details>
+        ) : null}
+
         <div className="project-card__foot">
           <Link to={`/projects/${project.slug}`} className="link-arrow">
             Read the case study
@@ -60,6 +83,12 @@ export function ProjectCard({ project }: { project: Project }) {
           {project.repoUrl ? (
             <a href={project.repoUrl} target="_blank" rel="noreferrer" className="link-arrow">
               View code
+              <ArrowRight width={12} height={12} />
+            </a>
+          ) : null}
+          {project.liveDemoUrl ? (
+            <a href={project.liveDemoUrl} target="_blank" rel="noreferrer" className="link-arrow">
+              Live demo
               <ArrowRight width={12} height={12} />
             </a>
           ) : null}

@@ -40,6 +40,9 @@ function techSections(project: Project): { id: string; label: string }[] {
     sections.push({ id: 'decisions', label: 'Decisions & trade-offs' })
   }
   sections.push({ id: 'testing', label: 'Testing' })
+  if (project.assessmentFeedback) {
+    sections.push({ id: 'assessment', label: 'Assessment feedback' })
+  }
   if (hasContent(t.limitations)) {
     sections.push({ id: 'limitations', label: 'Limitations' })
   }
@@ -112,7 +115,17 @@ export function ProjectCaseStudy() {
               ) : null}
               {project.repoUrl ? (
                 <a href={project.repoUrl} target="_blank" rel="noreferrer" className="link-arrow">
-                  {project.slug === 'skincare-retailer-lead-generation' ? 'View code and notes on GitHub' : 'View the workflow export on GitHub'}
+                  {project.slug === 'skincare-retailer-lead-generation'
+                    ? 'View code and notes on GitHub'
+                    : project.slug === 'backup-verification-workflow'
+                      ? 'View the Python code on GitHub'
+                      : 'View the workflow export on GitHub'}
+                  <ArrowRight width={13} height={13} />
+                </a>
+              ) : null}
+              {project.liveDemoUrl ? (
+                <a href={project.liveDemoUrl} target="_blank" rel="noreferrer" className="link-arrow">
+                  Open the live demo
                   <ArrowRight width={13} height={13} />
                 </a>
               ) : null}
@@ -417,6 +430,27 @@ export function ProjectCaseStudy() {
             ) : null}
           </section>
 
+          {project.assessmentFeedback ? (
+            <section className="cs-section" id="assessment">
+              <div className="cs-section__head">
+                <span className="cs-section__num">Assessment feedback</span>
+                <h3 style={{ fontSize: '1.15rem' }}>Mentor assessment of the sample run</h3>
+              </div>
+              <div className="card card--featured" style={{ padding: '1.3rem 1.4rem' }}>
+                <p className="project-card__label" style={{ marginBottom: '0.55rem' }}>
+                  Assessment feedback
+                </p>
+                <blockquote className="assessment-feedback__quote" style={{ fontSize: '1rem' }}>
+                  <p>“{project.assessmentFeedback.quote}”</p>
+                </blockquote>
+                <p className="assessment-feedback__meta">
+                  {project.assessmentFeedback.attribution} · Assessment rating:{' '}
+                  {project.assessmentFeedback.rating} · {project.assessmentFeedback.date}
+                </p>
+              </div>
+            </section>
+          ) : null}
+
           {hasContent(t.limitations) ? (
             <section className="cs-section" id="limitations">
               <div className="cs-section__head">
@@ -434,13 +468,25 @@ export function ProjectCaseStudy() {
               <span className="cs-section__num">Code</span>
               <h3 style={{ fontSize: '1.15rem' }}>Inspect the build</h3>
             </div>
-            {project.repoUrl ? (
-              <a href={project.repoUrl} target="_blank" rel="noreferrer" className="link-arrow">
-                {project.slug === 'skincare-retailer-lead-generation'
-                  ? 'Workflow export, README and notes on GitHub'
-                  : 'Sanitised workflow export on GitHub'}
-                <ArrowRight width={13} height={13} />
-              </a>
+            {project.repoUrl || project.liveDemoUrl ? (
+              <div className="cluster" style={{ gap: '1.2rem', flexWrap: 'wrap' }}>
+                {project.repoUrl ? (
+                  <a href={project.repoUrl} target="_blank" rel="noreferrer" className="link-arrow">
+                    {project.slug === 'skincare-retailer-lead-generation'
+                      ? 'Workflow export, README and notes on GitHub'
+                      : project.slug === 'backup-verification-workflow'
+                        ? 'Python source, tests and notes on GitHub'
+                        : 'Sanitised workflow export on GitHub'}
+                    <ArrowRight width={13} height={13} />
+                  </a>
+                ) : null}
+                {project.liveDemoUrl ? (
+                  <a href={project.liveDemoUrl} target="_blank" rel="noreferrer" className="link-arrow">
+                    Open the live demo
+                    <ArrowRight width={13} height={13} />
+                  </a>
+                ) : null}
+              </div>
             ) : (
               <p className="muted" style={{ fontSize: '0.92rem' }}>
                 No public code for this build yet.
