@@ -52,7 +52,8 @@ ideas live in the homepage "How I approach automation" section (`approach` in
 `src/data/content.ts`). Do not re-add a principles route without a new brief.
 
 Project slugs: `order-confirmation-risk-check`, `returns-refunds-handler`,
-`lead-qualification`, `skincare-retailer-lead-generation`, `glowlab-lifecycle`.
+`lead-qualification`, `skincare-retailer-lead-generation`, `glowlab-lifecycle`,
+`backup-verification-workflow`.
 
 The redesign removed the `/audit` routes. `OperationsAudit`, `VelaraPracticeAudit`,
 `src/data/audit.ts` and their components were deleted; do not re-add them without
@@ -129,6 +130,11 @@ Card copy lives on the project object in `src/data/projects.ts`:
 - `tools` — the technology list (first five are shown, display names via
   `toolDisplayName()` in `src/data/tools.ts`)
 - `repoUrl` — optional; the "View code" link only renders when present
+- `liveDemoUrl` — optional; a "Live demo" link renders next to "View code"
+- `assessmentFeedback` — optional mentor assessment (`quote`, `attribution`,
+  `rating`, `date`); renders as an expandable "Assessment feedback" block on
+  the card and a section on the case study. Assessment record only — never
+  present it as a testimonial
 
 To add a project: copy an existing object, change `slug`, fill in the fields, add
 it to the `projects` array. It appears on `/projects`, the home grid (if featured)
@@ -280,6 +286,12 @@ These block publication of specific details, not the build:
   run as a public demo; the automation is a prototype. Lumi returned a busy state
   during checks — never describe it as reliably answering. Klaviyo is planned, not
   connected. No recovered orders or conversion results are claimed.
+- The Backup Verification Workflow is a **Python prototype on synthetic data with
+  mock connectors**, built for a Creare Mind internship assessment (9 automated
+  tests). The live demo repeats the Python rules in the browser; the Python
+  program is the main prototype. Its mentor feedback is an assessment record
+  (labelled "Assessment feedback", rating 5/5.0, 13 December 2026), not a
+  testimonial, and no real backup system or alert channel is connected.
 - The ROI calculator separates cost reduction, revenue impact and risk reduction
   so nothing is double-counted, and carries its own disclaimer.
 - Simulators never claim to touch live systems; every one is labelled.

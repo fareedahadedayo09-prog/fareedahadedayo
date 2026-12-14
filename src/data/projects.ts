@@ -25,6 +25,7 @@ export type ProjectCategory =
   | 'customer-experience'
   | 'lead-management'
   | 'ai-data'
+  | 'python-automation'
 
 export type WorkflowStep = {
   id: string
@@ -116,6 +117,20 @@ export type Project = {
   technical: TechDetail
   /** Public repository URL, when one is available. */
   repoUrl?: string
+  /** Public live-demo URL (browser demo of the prototype), when one exists. */
+  liveDemoUrl?: string
+  /**
+   * Mentor assessment feedback for this project, when one was formally
+   * assessed. Rendered in an expandable block on the card and as a section
+   * on the case study, always labelled "Assessment feedback" — it is a
+   * record of an internship assessment, not a testimonial or endorsement.
+   */
+  assessmentFeedback?: {
+    quote: string
+    attribution: string
+    rating: string
+    date: string
+  }
   /** Closing engineering lessons, rendered as a standalone section. */
   takeaways?: { title: string; body: string }[]
 }
@@ -126,6 +141,7 @@ export const PROJECT_CATEGORY_LABELS: Record<ProjectCategory | 'all', string> = 
   'customer-experience': 'Customer experience',
   'lead-management': 'Lead management',
   'ai-data': 'AI & data processing',
+  'python-automation': 'Python automation',
 }
 
 // Plain, honest labels. The redesign removed status badges from every card and
@@ -804,6 +820,130 @@ export const projects: Project[] = [
 }`,
     },
   },
+
+  // ─────────────────── 6. BACKUP VERIFICATION WORKFLOW ───────────────────
+  {
+    slug: 'backup-verification-workflow',
+    name: 'Backup Verification Workflow',
+    tagline:
+      'A Python prototype that checks backup records for a target date and flags systems with missing, failed, or unclear backups — synthetic data and mock connectors only.',
+    status: 'progress',
+    statusLabel: STATUS_LABELS.progress,
+    statusDetail:
+      'A Python prototype built for a Creare Mind internship assessment. It runs entirely on synthetic data with mock connectors; no real backup system, account or alert channel is connected.',
+    statusNote:
+      'A prototype built for an internship assessment on synthetic data with mock connectors. No real backup system was checked and no real alert was sent.',
+    cardProblem: 'For a target date, a backup can be missing, failed or unclear — and without a check, those gaps stay invisible until someone goes looking.',
+    cardSolution: 'A Python prototype that checks synthetic backup records for a target date, classifies each system as OK, FAILED, NEEDS_REVIEW or MISSING, and holds any alert for human approval. Synthetic data and mock connectors, with 9 automated tests.',
+    businessTakeaway: 'A check that assumes nothing: every expected system gets a recorded result, unclear records go to a person for review, and no alert leaves without approval.',
+    tools: ['python', 'csv', 'unittest', 'git', 'github', 'vercel'],
+    repoUrl: 'https://github.com/fareedahadedayo09-prog/backup-verification',
+    liveDemoUrl: 'https://backup-verification.vercel.app',
+    timeline: 'Internship assessment · Python automation',
+    categories: ['python-automation'],
+    assessmentFeedback: {
+      quote:
+        'The sample run correctly classified successful, failed, missing, and review-needed backups. It skipped a duplicate, retried a simulated metadata failure, and held alerts for approval before moving them to the mock outbox. That covers the core simulation well. For the next iteration, include a reproducible local CLI example and keep any live connector test separate from the mock demo.',
+      attribution: 'Gowthaman PR, Mentor, Creare Mind internship',
+      rating: '5/5.0',
+      date: '13 December 2026',
+    },
+    problem: {
+      summary:
+        'Backup records for a given date need checking before anyone can say a system is covered. A record can be missing entirely, marked failed, or present but unclear — and a manual look-through is slow and easy to get wrong.',
+      whyItMatters:
+        'If a missing or failed backup is noticed late, the gap is discovered when it is most expensive. A repeatable check for a target date turns that into a routine, logged decision per system — and reserves human judgement for the unclear cases and for approving any alert.',
+      bullets: [
+        'A system with no backup record for the target date (MISSING).',
+        'A backup recorded as failed (FAILED).',
+        'A record that is present but invalid or unclear, so it cannot be trusted (NEEDS_REVIEW).',
+        'Duplicates and malformed rows that a manual check can easily miss or double-count.',
+      ],
+    },
+    solution: {
+      summary:
+        'A Python command-line prototype that reads synthetic backup metadata (CSV) through a mock source, validates and deduplicates the rows, then gives each expected system one decision for the target date. Where a decision is not OK, it prepares an alert and holds it for human approval; approved alerts go only to a local mock outbox.',
+      automated: [
+        'Read synthetic backup records for one target date through a mock connector, with bounded retries (at most 3 attempts, each logged).',
+        'Validate every row — required fields, a known status, a whole-number size and a YYYY-MM-DD date — and keep rejected rows with their reasons.',
+        'Skip duplicates, keeping the first record for each system and date, and log the repeats skipped.',
+        'Classify each expected system as OK, FAILED, NEEDS_REVIEW or MISSING, and write the decisions, invalid rows and a full run log.',
+      ],
+      humanControl: [
+        'Any system that is not OK holds its alert as PENDING_APPROVAL — nothing is sent without an explicit approval step.',
+        'NEEDS_REVIEW systems (present but invalid records) are routed to a person rather than treated as covered.',
+        'Approval writes only to a local mock outbox in this prototype; no real alert is sent to anyone.',
+      ],
+    },
+    workflow: [
+      { id: 'trigger', label: 'Trigger', title: 'Run for a target date', detail: 'A command-line run checks one target date (2026-12-12 in the sample data).', tone: 'trigger' },
+      { id: 'read', label: 'Step 1', title: 'Read through a mock source', detail: 'Backup metadata is read from a synthetic CSV through a mock connector, retrying a transient failure up to 3 times.', tone: 'record' },
+      { id: 'validate', label: 'Step 2', title: 'Validate and deduplicate', detail: 'Rows are checked for required fields and a known status; duplicates are skipped, keeping the first record per system and date.', tone: 'decision' },
+      { id: 'decide', label: 'Decision', title: 'Decide per system', detail: 'Each expected system gets OK, FAILED, NEEDS_REVIEW or MISSING for the target date.', tone: 'decision' },
+      { id: 'approve', label: 'Approval gate', title: 'Hold alerts for approval', detail: 'Systems that are not OK prepare an alert held as PENDING_APPROVAL. Nothing is sent yet.', tone: 'escalation' },
+      { id: 'outbox', label: 'Output', title: 'Approved alerts only', detail: 'With explicit approval, the alert is written to a local mock outbox file — no real message is sent.', tone: 'output' },
+      { id: 'record', label: 'Record', title: 'Log everything', detail: 'Decisions, invalid rows and every event are written to output files (decisions.csv, invalid_rows.csv, run_log.jsonl).', tone: 'record' },
+    ],
+    result: {
+      summary:
+        'Nine automated tests pass (9 of 9), and the sample run on the synthetic data gives the expected decision for every system. The mentor assessment recorded under Assessment feedback independently describes the same sample run.',
+      points: [
+        { text: 'Validation: a normal row passes; a missing status, an unknown status and a badly formatted date are each rejected (tests T1–T4).', state: 'verified' },
+        { text: 'Duplicate handling: a repeated backup is skipped and the first copy kept (T5) — in the sample run, B004 is skipped as a duplicate of crm-db.', state: 'verified' },
+        { text: 'Per-system decisions: crm-db and billing-db OK, file-store FAILED, hr-db NEEDS_REVIEW, web-assets MISSING (T6, T9).', state: 'verified' },
+        { text: 'Bounded retries: a simulated transient failure succeeds on attempt 2, and retries stop at 3 attempts instead of looping (T7, T8).', state: 'verified' },
+        { text: 'Approval gate: alerts are held as PENDING_APPROVAL and reach only the mock outbox after explicit approval.', state: 'verified' },
+      ],
+      disclaimer:
+        'Results are from synthetic data run locally and in the browser demo, against mock connectors. No real backup system was checked and no real alert was sent.',
+    },
+    technical: {
+      summary:
+        'One Python program (standard library only: csv, json, argparse, datetime, pathlib, unittest) running a linear pipeline: read through a mock source with retries, validate, deduplicate, decide per expected system, log, then hold for approval. The live demo page repeats the same rules in the browser so the prototype can be run from a link; the Python program remains the main prototype.',
+      dataFlow: [
+        'A command-line run starts the pipeline for one target date.',
+        'Backup metadata is read from a synthetic CSV through a mock source; a retry wrapper makes at most 3 attempts and logs each one.',
+        'Rows are validated (required fields, status completed or failed, whole-number size, YYYY-MM-DD date); invalid rows are kept with their reasons.',
+        'Duplicates are removed by system and date, keeping the first record.',
+        'Each expected system (from a fixed CSV list) receives OK, FAILED, NEEDS_REVIEW or MISSING for the target date.',
+        'Decisions, invalid rows and a JSON-lines run log are written to output/.',
+        'If any system is not OK, an alert is written as PENDING_APPROVAL; only an explicit approval run writes it to a local mock outbox file.',
+      ],
+      decisionLogic: [
+        'OK only if a valid completed backup exists for the system on the target date.',
+        'FAILED if a valid backup exists but its status is failed.',
+        'NEEDS_REVIEW if there is no valid backup but an invalid row exists for that system and date — a bad record is routed to a person, not trusted.',
+        'MISSING if no row exists for that system and date.',
+      ],
+      validation: [
+        'Required fields: backup_id, system, backup_date, status and size_mb.',
+        'Status must be completed or failed; size_mb must be a whole number; backup_date must be YYYY-MM-DD.',
+        'Invalid rows are recorded with their problems in invalid_rows.csv rather than silently dropped.',
+      ],
+      exceptions: [
+        'A simulated transient read failure is retried up to 3 attempts; if every attempt fails, the run stops, logs the failure and exits with an error.',
+        'Duplicate rows (same system and date) are skipped and logged; the first copy is kept.',
+        'Alerts for systems that are not OK are held for approval instead of being sent automatically.',
+      ],
+      testing: [
+        '9 automated tests (unittest), all passing: validation (T1–T4), duplicate handling (T5), per-system decisions (T6), bounded retries (T7–T8) and an end-to-end run (T9).',
+        'Scenario runs: the normal run, a simulated failure recovered on attempt 2, repeated runs giving identical decisions, and approval sending only to the mock outbox.',
+        'The sample run was also assessed by the internship mentor — see Assessment feedback below.',
+      ],
+      limitations: [
+        'Synthetic data only: the backup log and the expected-systems list are fixed CSV files, and no real backup catalogue is connected.',
+        'Only one target date is checked per run.',
+        'The approval step is a command-line flag, not an identity check; a real system would need proper authorization for the approver.',
+        'Re-running with approval again resends the alert to the mock outbox — the prototype does not check whether an alert was already sent.',
+        'The mock outbox is a local file; no real alert channel (email, chat or paging) is connected.',
+        'The duplicate rule keys on system and date only; a real system might also need backup IDs or timestamps.',
+      ],
+      examplePayload: `backup_id,system,backup_date,status,size_mb
+B001,crm-db,2026-12-12,completed,2048
+B003,file-store,2026-12-12,failed,0
+B005,hr-db,2026-12-12,,300`,
+    },
+  },
 ]
 
 /* Filter helpers */
@@ -813,6 +953,7 @@ export const FILTER_CATEGORIES: Array<{ id: ProjectCategory | 'all'; label: stri
   { id: 'customer-experience', label: PROJECT_CATEGORY_LABELS['customer-experience'] },
   { id: 'lead-management', label: PROJECT_CATEGORY_LABELS['lead-management'] },
   { id: 'ai-data', label: PROJECT_CATEGORY_LABELS['ai-data'] },
+  { id: 'python-automation', label: PROJECT_CATEGORY_LABELS['python-automation'] },
 ]
 
 export function getProject(slug: string): Project | undefined {

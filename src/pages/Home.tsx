@@ -8,13 +8,15 @@ import { about, approach } from '../data/content'
 import { services } from '../data/services'
 import { problemCategories } from '../data/problems'
 
-// The three featured projects cover the three capability areas with the
-// strongest evidence: customer lifecycle / experience, order operations, and
-// lead management with AI data processing. The rest live in /projects.
+// The featured projects cover the capability areas with the strongest
+// evidence: customer lifecycle / experience, order operations, lead
+// management with AI data processing, and Python automation (the Creare
+// Mind internship assessment prototype). The rest live in /projects.
 const FEATURED_SLUGS = [
   'glowlab-lifecycle',
   'order-confirmation-risk-check',
   'skincare-retailer-lead-generation',
+  'backup-verification-workflow',
 ]
 
 const featured = FEATURED_SLUGS.map((slug) => projects.find((p) => p.slug === slug)).filter(

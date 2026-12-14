@@ -125,6 +125,11 @@ export const tools = flatten()
  * Cards and filter chips render these as plain text.
  */
 export const TOOL_DISPLAY_NAMES: Record<string, string> = {
+  python: 'Python',
+  csv: 'CSV',
+  unittest: 'unittest',
+  git: 'Git',
+  github: 'GitHub',
   n8n: 'n8n',
   tally: 'Tally',
   airtable: 'Airtable',
