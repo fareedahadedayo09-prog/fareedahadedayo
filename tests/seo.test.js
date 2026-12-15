@@ -57,7 +57,17 @@ test('robots.txt allows all crawlers (incl. AI bots) and points at the sitemap',
   assert.match(robots, /User-agent: \*/)
   assert.match(robots, /Allow: \//)
   assert.ok(robots.includes(`Sitemap: ${SITE_URL}/sitemap.xml`))
-  for (const bot of ['GPTBot', 'ClaudeBot', 'Google-Extended', 'PerplexityBot', 'CCBot', 'Applebot-Extended']) {
+  for (const bot of [
+    'ClaudeBot',
+    'Claude-SearchBot',
+    'Claude-User',
+    'Claude-Agent',
+    'GPTBot',
+    'Google-Extended',
+    'PerplexityBot',
+    'CCBot',
+    'Applebot-Extended',
+  ]) {
     assert.ok(robots.includes(`User-agent: ${bot}`), `robots.txt should explicitly allow ${bot}`)
   }
   assert.doesNotMatch(robots, DEPLOYMENT_HOST)

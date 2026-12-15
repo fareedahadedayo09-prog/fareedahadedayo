@@ -4,9 +4,19 @@ User-agent: *
 Allow: /
 
 # AI assistant crawlers — explicitly allowed (they fetch raw HTML).
-User-agent: GPTBot
-Allow: /
+# Anthropic's current tokens: ClaudeBot (training crawler), Claude-SearchBot
+# (search index), Claude-User (fetches when a Claude user asks about a page),
+# Claude-Agent (hosted browsing agents). robots.txt groups match on these exact
+# tokens, so each is named explicitly rather than relying on the * group.
 User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
+User-agent: Claude-User
+Allow: /
+User-agent: Claude-Agent
+Allow: /
+User-agent: GPTBot
 Allow: /
 User-agent: Google-Extended
 Allow: /
