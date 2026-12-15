@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { site } from '../data/site'
 import { HashLink } from './HashLink'
+import { PageMeta } from './PageMeta'
 import { ArrowRight, CloseIcon, MenuIcon } from './Icons'
 
 const DESKTOP_BREAKPOINT = 1101
@@ -308,6 +309,7 @@ export function Layout() {
   return (
     <>
       <ScrollManager />
+      <PageMeta />
       <Header />
       <main id="main">
         <Outlet />

@@ -1,0 +1,34 @@
+# Fareedah Adedayo — AI Automation Engineer
+
+> I build automation for e-commerce operations — workflows for order
+> confirmation, returns, lead generation and customer follow-ups, with clear
+> rules and clear points where a person steps in.
+
+Law student in Abuja, Nigeria, building workflow automation for e-commerce
+and online businesses. Available for remote projects.
+
+- Website: https://fareedahadedayo.vercel.app/
+- GitHub: https://github.com/fareedahadedayo09-prog
+- Email: reedahadedayo@gmail.com
+- Book a 30-minute call: https://calendly.com/reedahadedayo/30min
+
+## Pages
+
+- Home: https://fareedahadedayo.vercel.app/
+- Project library: https://fareedahadedayo.vercel.app/projects
+- Interactive simulators: https://fareedahadedayo.vercel.app/simulators
+- Tool stack: https://fareedahadedayo.vercel.app/tools
+- Automation ROI calculator: https://fareedahadedayo.vercel.app/calculator
+
+## Case studies
+
+- COD Order Confirmation & Risk Assessment: https://fareedahadedayo.vercel.app/projects/order-confirmation-risk-check
+- Returns & Refunds Policy Handler: https://fareedahadedayo.vercel.app/projects/returns-refunds-handler
+- Solar Lead Qualification: https://fareedahadedayo.vercel.app/projects/lead-qualification
+- Lead Generation for Skincare Retailers: https://fareedahadedayo.vercel.app/projects/skincare-retailer-lead-generation
+- GlowLab — AI-Assisted E-commerce Platform: https://fareedahadedayo.vercel.app/projects/glowlab-lifecycle
+- Backup Verification Workflow: https://fareedahadedayo.vercel.app/projects/backup-verification-workflow
+
+## Source code
+
+- Portfolio repository (workflow exports, per-project docs): https://github.com/fareedahadedayo09-prog/fareedahadedayo

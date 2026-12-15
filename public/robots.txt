@@ -1,0 +1,20 @@
+# Robots policy for https://fareedahadedayo.vercel.app
+# Every page is public and prerendered to static HTML; all crawlers are welcome.
+User-agent: *
+Allow: /
+
+# AI assistant crawlers — explicitly allowed (they fetch raw HTML).
+User-agent: GPTBot
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: CCBot
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://fareedahadedayo.vercel.app/sitemap.xml

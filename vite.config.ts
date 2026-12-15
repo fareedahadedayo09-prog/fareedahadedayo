@@ -13,6 +13,12 @@ export default defineConfig({
     cssCodeSplit: true,
     chunkSizeWarningLimit: 900,
   },
+  // The build-time prerender step (`vite build --ssr src/entry-server.tsx`)
+  // bundles React instead of externalizing it, so the emitted dist-ssr bundle
+  // runs anywhere without CJS/ESM interop surprises. No effect on the client build.
+  ssr: {
+    noExternal: ['react', 'react-dom', 'react-router', 'react-router-dom'],
+  },
   server: {
     host: '0.0.0.0',
     port: 5173,
