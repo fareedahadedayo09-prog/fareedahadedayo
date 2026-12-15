@@ -9,21 +9,31 @@ import { Simulators } from './pages/Simulators'
 import { Calculator } from './pages/Calculator'
 import { NotFound } from './pages/NotFound'
 
+/**
+ * Route table shared by the client app (BrowserRouter) and the build-time
+ * prerenderer (StaticRouter in src/entry-server.tsx). No behavior change.
+ */
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="projects" element={<ProjectsIndex />} />
+        <Route path="projects/glowlab-lifecycle" element={<GlowLabCaseStudy />} />
+        <Route path="projects/:slug" element={<ProjectCaseStudy />} />
+        <Route path="tools" element={<ToolsEcosystem />} />
+        <Route path="simulators" element={<Simulators />} />
+        <Route path="calculator" element={<Calculator />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  )
+}
+
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path="projects" element={<ProjectsIndex />} />
-          <Route path="projects/glowlab-lifecycle" element={<GlowLabCaseStudy />} />
-          <Route path="projects/:slug" element={<ProjectCaseStudy />} />
-          <Route path="tools" element={<ToolsEcosystem />} />
-          <Route path="simulators" element={<Simulators />} />
-          <Route path="calculator" element={<Calculator />} />
-          <Route path="*" element={<NotFound />} />
-        </Route>
-      </Routes>
+      <AppRoutes />
     </BrowserRouter>
   )
 }

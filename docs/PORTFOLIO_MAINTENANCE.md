@@ -295,3 +295,41 @@ These block publication of specific details, not the build:
 - The ROI calculator separates cost reduction, revenue impact and risk reduction
   so nothing is double-counted, and carries its own disclaimer.
 - Simulators never claim to touch live systems; every one is labelled.
+
+---
+
+## 9. Crawler & search-engine access (prerender + robots/sitemap/llms.txt)
+
+`npm run build` now ends with a prerender step (added 2026-12-15; see
+`docs/AI-CRAWLER-ACCESS-DIAGNOSIS.md`):
+
+1. `vite build` — client bundle into `dist/` (unchanged).
+2. `vite build --ssr src/entry-server.tsx --outDir dist-ssr` — small SSR bundle
+   (React is inlined via `ssr.noExternal` in `vite.config.ts`; no browser or
+   puppeteer needed, so it is reliable in Vercel builds).
+3. `node scripts/prerender.js` — renders every route in `ROUTES`
+   (`src/data/seo.ts`) with `react-dom/server` + `StaticRouter`, writes
+   `dist/<route>/index.html` with per-route `<title>`/description/canonical/
+   og/twitter tags injected into `<head>`, writes `dist/sitemap.xml`, and
+   self-checks each page (non-empty body, content hint, title, canonical).
+   The build **fails** if any check fails.
+
+Vercel serves real files **before** the SPA catch-all rewrite in
+`vercel.json`, so prerendered pages and `public/robots.txt` /
+`public/llms.txt` are served as-is; the rewrite remains only as the
+fallback for unknown paths (client-side 404). `src/main.tsx` hydrates the
+prerendered markup (`hydrateRoot`) when `#root` has content.
+
+- Add a **project**: just add it to `src/data/projects.ts` — its route is
+  picked up automatically by `ROUTES` and gets per-route meta from the
+  project data.
+- Add a **static route** (like `/tools`): add the route in `src/App.tsx`,
+  add the path to `ROUTES` and an entry in `STATIC_ROUTE_META` in
+  `src/data/seo.ts`.
+- `src/components/PageMeta.tsx` keeps title/meta/canonical correct during
+  client-side navigation.
+- Only `https://fareedahadedayo.vercel.app` may appear in shipped files —
+  never a deployment hostname (`<hash>.vercel.app`). `tests/seo.test.js`
+  enforces this, along with route coverage and the robots/llms contents.
+- After deploying, submit `https://fareedahadedayo.vercel.app/sitemap.xml`
+  in Google Search Console and Bing Webmaster Tools.
