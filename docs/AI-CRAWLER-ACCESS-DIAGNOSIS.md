@@ -266,3 +266,42 @@ Fixes 1–5 implemented. Rollback point: git tag `rollback/before-ai-crawler-fix
 - **Verified over HTTP** against `dist/` served with Vercel's routing order: all 11 routes 200 `text/html` with absolute canonical + route title + real content in raw HTML; `/robots.txt` 200 `text/plain`; `/sitemap.xml` 200 `application/xml` (11 URLs); `/llms.txt` 200 `text/plain`; assets/images correct types; unknown paths (e.g. `/audit`) fall back to the SPA shell as before; Googlebot/GPTBot/ClaudeBot/bingbot/PerplexityBot all receive 200.
 - **Before/after evidence:** old `dist/index.html` = 2,727 bytes with **0 chars** of body text; new = 31,141 bytes with **7,226 chars** of real page text in raw HTML.
 - Design, content, layout, fonts, colours, animations and functionality unchanged (no CSS/markup changes; only `main.tsx` hydrate-vs-render branch and the added head metadata).
+
+---
+
+## 8. Post-deploy follow-up: "Claude can't reach it" (2026-12-15, after PR #31 went live)
+
+Verified live after the production deploy (`dpl_…` on `main`, READY/PROMOTED): `/`,
+`/projects`, all six case studies serve prerendered static HTML with route-specific
+titles; `/robots.txt`, `/sitemap.xml`, `/llms.txt` are real files. No Vercel
+Firewall perimeter (`perimeters: []`), no password protection, no UA-based blocking,
+and the public alias `fareedahadedayo.vercel.app` is anonymously reachable.
+
+If an AI assistant still "can't reach it", the cause is almost always one of:
+
+1. **The URL, not the site.** `https://fareedahadedayo.vercel.app/audit` was removed
+   in the December 2026 redesign (see `docs/PORTFOLIO_MAINTENANCE.md` §2) — it renders
+   the client-side "This page does not exist" page. Give AI tools the real URLs:
+   `/`, `/projects`, `/projects/<slug>`, `/tools`, `/simulators`, `/calculator`.
+2. **A Vercel preview/deployment URL.** Hostnames like
+   `fareedahadedayo-git-<branch>-….vercel.app` and `<hash>.vercel.app` are behind
+   Vercel SSO login (`ssoProtection: all_except_custom_domains`) and return
+   "Log in to Vercel" to any anonymous fetcher, including AI bots. The only public
+   URL is the apex: `https://fareedahadedayo.vercel.app`.
+3. **Search-index lag.** Claude's *search* answers (Claude-SearchBot) only know the
+   site after it is crawled and the sitemap is submitted (Google Search Console /
+   Bing Webmaster Tools) — this takes days. User-directed fetches (Claude-User)
+   work immediately now that raw HTML carries full content.
+
+Hardening applied: `public/robots.txt` now names Anthropic's current tokens
+explicitly (`ClaudeBot`, `Claude-SearchBot`, `Claude-User`, `Claude-Agent`) with
+`Allow: /`, alongside the other AI bots — robots.txt groups match on the exact
+product token, so naming them is more robust than relying on the `*` group alone.
+
+Verify anytime with:
+```bash
+curl -s https://fareedahadedayo.vercel.app/ | grep -o 'I build automation[^<]*'
+curl -s https://fareedahadedayo.vercel.app/projects/order-confirmation-risk-check | grep -o '<title>[^<]*</title>'
+curl -sI https://fareedahadedayo.vercel.app/robots.txt
+curl -s https://fareedahadedayo.vercel.app/robots.txt | grep -E 'Claude|sitemap' -i
+```
